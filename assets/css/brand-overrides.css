@@ -77,6 +77,11 @@ h1, h2, h3, h4, h5, h6 {
 	background-color: var(--white-color);
 }
 
+/* Same width as the rest of the page, so the logo and header icons line up with the category bar */
+.main-header .auto-container {
+	max-width: 1330px;
+}
+
 /* True-center the nav pill in the header regardless of logo/icon cluster widths */
 .main-header .header-lower .inner-container > .d-flex {
 	position: relative;
