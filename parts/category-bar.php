@@ -18,7 +18,7 @@ $active_category = $_GET['category'] ?? '';
 				<?php endforeach; ?>
 				<li class="<?php echo $current_page_key === 'construction.php' ? 'active' : ''; ?>"><a href="construction.php">General Construction</a></li>
 				<li class="<?php echo $current_page_key === 'property-management.php' ? 'active' : ''; ?>"><a href="property-management.php">Property Management</a></li>
-				<li><a href="contact.php">Steel Fabrication</a></li>
+				<li class="<?php echo $current_page_key === 'steel-fabrication.php' ? 'active' : ''; ?>"><a href="steel-fabrication.php">Steel Fabrication</a></li>
 			</ul>
 			<a href="contact.php" class="category-bar_quote"><i class="fa-regular fa-calendar-check"></i>Get A Quote</a>
 		</div>

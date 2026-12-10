@@ -54,6 +54,14 @@ function render_menu_branch($menu_by_parent, $parent_id, $depth = 0) {
 		echo 'Mars Construction';
 	}
 ?></title>
+<?php if (!empty($meta_description)): ?>
+<meta name="description" content="<?php echo htmlspecialchars($meta_description); ?>">
+<meta property="og:type" content="website">
+<meta property="og:title" content="<?php echo htmlspecialchars($page_title . ' | Mars Construction'); ?>">
+<meta property="og:description" content="<?php echo htmlspecialchars($meta_description); ?>">
+<?php if (!empty($og_image)): ?><meta property="og:image" content="<?php echo htmlspecialchars('https://' . ($_SERVER['HTTP_HOST'] ?? '') . '/' . $og_image); ?>">
+<?php endif; ?>
+<?php endif; ?>
 
 <!-- Icon webfonts, preloaded. A browser normally won't request a font until it has parsed the
      CSS *and* laid out an element using it, which delayed these by ~3s after their stylesheet
@@ -191,7 +199,7 @@ $page_title_bg = $pbstmt->fetchColumn();
 							<li><a href="plans.php">House Plans</a></li>
 							<li><a href="construction.php">General Construction</a></li>
 							<li><a href="property-management.php">Property Management</a></li>
-							<li><a href="contact.php">Steel Fabrication</a></li>
+							<li><a href="steel-fabrication.php">Steel Fabrication</a></li>
 						</ul>
 					</div>
 				</div>
