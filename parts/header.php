@@ -191,6 +191,7 @@ $page_title_bg = $pbstmt->fetchColumn();
 							<li><a href="plans.php">House Plans</a></li>
 							<li><a href="construction.php">General Construction</a></li>
 							<li><a href="property-management.php">Property Management</a></li>
+							<li><a href="contact.php">Steel Fabrication</a></li>
 						</ul>
 					</div>
 				</div>
