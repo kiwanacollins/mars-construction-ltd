@@ -2393,8 +2393,9 @@ h1, h2, h3, h4, h5, h6 {
 
 /* Homepage hero headings: smaller, and sentence case instead of all capitals */
 .banner-two .banner-two_heading {
-	font-size: clamp(28px, 3.4vw, 46px);
-	line-height: 1.2;
+	max-width: 1100px;
+	font-size: clamp(28px, 4.8vw, 68px);
+	line-height: 1.15;
 	letter-spacing: -0.03em;
 	text-transform: lowercase;
 }
@@ -2421,4 +2422,28 @@ h1, h2, h3, h4, h5, h6 {
 
 .banner-two .banner-two_content-inner {
 	text-shadow: 0 2px 14px rgba(0, 0, 0, 0.35);
+}
+
+/* Larger supporting text on desktop to match the headline */
+@media (min-width: 1024px) {
+	.banner-two .banner-two_title {
+		font-size: 19px;
+	}
+
+	.banner-two .banner-two_text {
+		max-width: 680px;
+		font-size: 20px;
+		line-height: 1.7;
+		opacity: 0.95;
+	}
+
+	.banner-two .banner-two_buttons .theme-btn {
+		font-size: 18px;
+	}
+}
+
+/* The buttons' own transition delayed their hiding, leaving the old slide's button
+   on screen over the next slide's text during a slide change */
+.banner-two_slider .swiper-slide:not(.swiper-slide-active):not(:only-child) .theme-btn {
+	transition: none;
 }
