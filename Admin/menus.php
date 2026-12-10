@@ -9,10 +9,10 @@
 	 foreach ($pdo->query('SELECT `key`, `value` FROM site_settings') as $row) {
 		 $settings[$row['key']] = $row['value'];
 	 }
-	 $col2_heading = $settings['footer_col2_heading'] ?: 'Discover Cities';
+	 $col2_heading = ($settings['footer_col2_heading'] ?? '') ?: 'Explore';
 
 	 $menus = [
-		 ['name' => 'Main Menu', 'location' => 'Site Header', 'count' => $main_count, 'edit' => 'menu-items.php'],
+		 ['name' => 'Main Menu', 'location' => 'Blue menu bar &amp; mobile menu', 'count' => $main_count, 'edit' => 'menu-items.php'],
 		 ['name' => $col2_heading, 'location' => 'Footer &middot; Column 2', 'count' => $col2_count, 'edit' => 'footer-menu-edit.php?group=cities'],
 		 ['name' => 'Bottom Footer Bar', 'location' => 'Footer &middot; Legal Links', 'count' => $bottom_count, 'edit' => 'footer-menu-edit.php?group=bottom'],
 	 ];

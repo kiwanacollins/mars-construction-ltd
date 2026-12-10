@@ -1,19 +1,23 @@
 	<footer class="main-footer">
 		<?php
-			$footer_paragraphs = array_filter(array_map('trim', preg_split('/\R+/', $site_settings['footer_text'] ?? '')));
-			// Capital cities across Africa where Mars Construction designs and builds
-			$footer_cities = ['Kampala', 'Nairobi', 'Dodoma', 'Kigali', 'Juba', 'Addis Ababa', 'Kinshasa', 'Lusaka', 'Abuja', 'Accra', 'Pretoria', 'Cairo'];
+			// Everything here is edited in Admin > Footer Settings; the Explore list is
+			// CMS > Menus > Footer "Explore" links (a link of "#" or blank shows plain text).
+			$footer_paragraphs = text_paragraphs($site_settings['footer_text'] ?? '');
+			$footer_cities = $pdo->query("SELECT label, url FROM footer_menu_items WHERE col_group = 'cities' ORDER BY sort_order, id")->fetchAll();
+			$footer_about_title = trim($site_settings['footer_col1_title'] ?? '') ?: 'About Us';
+			$footer_explore_title = trim($site_settings['footer_col2_heading'] ?? '') ?: 'Explore';
+			$footer_contact_title = trim($site_settings['footer_contact_heading'] ?? '') ?: 'Contact Information';
 			$footer_phones = array_filter([$site_settings['footer_phone'] ?? '', $site_settings['footer_phone2'] ?? '']);
 			$footer_emails = array_filter([$site_settings['footer_email'] ?? '', $site_settings['footer_email2'] ?? '']);
 		?>
 		<div class="widgets-section">
 			<div class="auto-container">
 
-				<div class="footer-logo"><a href="index.php"><img src="assets/images/Mars-web-Logo.svg" alt="Mars Construction" title=""></a></div>
+				<div class="footer-logo"><a href="index.php"><img src="<?php echo htmlspecialchars($site_logo); ?>" alt="<?php echo htmlspecialchars($brand_name); ?>"></a></div>
 
 				<!-- About Us -->
 				<div class="footer-block">
-					<h5 class="footer-title">About Us</h5>
+					<h5 class="footer-title"><?php echo htmlspecialchars($footer_about_title); ?></h5>
 					<?php foreach ($footer_paragraphs as $para): ?>
 						<p class="footer-text"><?php echo htmlspecialchars($para); ?></p>
 					<?php endforeach; ?>
@@ -21,15 +25,15 @@
 
 				<!-- Explore -->
 				<div class="footer-block">
-					<h5 class="footer-title">Explore</h5>
+					<h5 class="footer-title"><?php echo htmlspecialchars($footer_explore_title); ?></h5>
 					<ul class="footer-cities">
-						<?php foreach ($footer_cities as $city): ?><li><?php echo $city; ?></li><?php endforeach; ?>
+						<?php foreach ($footer_cities as $city): $city_url = trim((string) $city['url']); ?><li><?php if ($city_url !== '' && $city_url !== '#'): ?><a href="<?php echo htmlspecialchars($city_url); ?>"><?php echo htmlspecialchars($city['label']); ?></a><?php else: ?><?php echo htmlspecialchars($city['label']); ?><?php endif; ?></li><?php endforeach; ?>
 					</ul>
 				</div>
 
 				<!-- Contact Information -->
 				<div class="footer-block">
-					<h5 class="footer-title">Contact Information</h5>
+					<h5 class="footer-title"><?php echo htmlspecialchars($footer_contact_title); ?></h5>
 					<ul class="footer-contacts">
 						<?php if (!empty($site_settings['footer_address'])): ?>
 							<li><i class="fa-solid fa-location-dot"></i><?php echo htmlspecialchars($site_settings['footer_address']); ?></li>
@@ -139,7 +143,7 @@
 										<div class="post-block">
 											<div class="inner-box">
 												<div class="image">
-													<img src="<?php echo htmlspecialchars($ci['property']['cover_image'] ? 'Admin/' . $ci['property']['cover_image'] : 'assets/images/resource/post-thumb-1.jpg'); ?>" alt="" />
+													<img src="<?php echo htmlspecialchars(media_url($ci['property']['cover_image'], 'assets/images/resource/post-thumb-1.jpg')); ?>" alt="" />
 												</div>
 												<h6><a href="plan-detail.php?slug=<?php echo urlencode($ci['property']['slug']); ?>"><?php echo htmlspecialchars($ci['property']['title']); ?></a></h6>
 												<?php if ($ci['addons']): ?><div class="fs-12"><?php echo htmlspecialchars(implode(', ', array_column($ci['addons'], 'name'))); ?></div><?php endif; ?>
@@ -167,7 +171,7 @@
 									<div class="post-block">
 										<div class="inner-box">
 											<div class="image">
-												<img src="<?php echo htmlspecialchars($sp['cover_image'] ? 'Admin/' . $sp['cover_image'] : 'assets/images/resource/post-thumb-1.jpg'); ?>" alt="" />
+												<img src="<?php echo htmlspecialchars(media_url($sp['cover_image'], 'assets/images/resource/post-thumb-1.jpg')); ?>" alt="" />
 											</div>
 											<h6><a href="plan-detail.php?slug=<?php echo urlencode($sp['slug']); ?>"><?php echo htmlspecialchars($sp['title']); ?></a></h6>
 											<div class="price-box">$<?php echo number_format($sp['price'], 0); ?></div>

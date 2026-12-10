@@ -1,6 +1,7 @@
 <?php
+require_once __DIR__ . '/sections.php';
 function render_property_card($plan, $column_class = 'col-lg-3 col-md-6 col-sm-12') {
-    $cover = $plan['cover_image'] ? 'Admin/' . $plan['cover_image'] : 'assets/images/resource/property-1.jpg';
+    $cover = media_url($plan['cover_image'], 'assets/images/resource/property-1.jpg');
     $bathrooms = rtrim(rtrim(number_format($plan['bathrooms'], 1), '0'), '.');
     ob_start();
     ?>
@@ -53,9 +54,9 @@ function format_compact_number($value) {
 
 function render_feed_card($plan) {
     $fallback = 'assets/images/resource/property-1.jpg';
-    $gallery = !empty($plan['gallery_images']) ? array_map(fn($p) => 'Admin/' . $p, explode('|', $plan['gallery_images'])) : [];
+    $gallery = !empty($plan['gallery_images']) ? array_map(fn($p) => media_url($p), explode('|', $plan['gallery_images'])) : [];
     if (!$gallery) {
-        $gallery = [$plan['cover_image'] ? 'Admin/' . $plan['cover_image'] : $fallback];
+        $gallery = [media_url($plan['cover_image'], $fallback)];
     }
     $bathrooms = rtrim(rtrim(number_format($plan['bathrooms'], 1), '0'), '.');
     $detail_url = 'plan-detail.php?slug=' . urlencode($plan['slug']);

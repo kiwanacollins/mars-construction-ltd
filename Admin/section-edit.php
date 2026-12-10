@@ -12,6 +12,25 @@
 	 }
 
 	 $section_def = $registry[$page_key]['sections'][$section_key];
+	 if (empty($section_def['fields'])) {
+		 header('Location: ' . ($section_def['edit_url'] ?? 'sections.php?page=' . urlencode($page_key)));
+		 exit;
+	 }
+	 require_once __DIR__ . '/config/helpers.php';
+	 $defaults = $section_def['defaults'] ?? [];
+	 $field_labels = ($section_def['labels'] ?? []) + [
+		 'subheading' => 'Tagline <small class="text-muted">(small text above the heading)</small>',
+		 'heading' => 'Heading',
+		 'body' => 'Body Text',
+		 'check1' => 'Checkmark Line 1',
+		 'check2' => 'Checkmark Line 2',
+		 'list1' => 'Checklist Item 1',
+		 'list2' => 'Checklist Item 2',
+		 'button_text' => 'Button Text',
+		 'button_link' => 'Button Link',
+		 'image' => 'Photo 1',
+		 'image2' => 'Photo 2',
+	 ];
 
 	 $stmt = $pdo->prepare('SELECT * FROM page_sections WHERE page_key = ? AND section_key = ?');
 	 $stmt->execute([$page_key, $section_key]);
@@ -72,100 +91,42 @@
 									<input type="hidden" name="page_key" value="<?php echo htmlspecialchars($page_key); ?>">
 									<input type="hidden" name="section_key" value="<?php echo htmlspecialchars($section_key); ?>">
 
-									<?php if (in_array('heading', $section_def['fields'], true)): ?>
-										<div class="mb-3">
-											<label class="form-label">Heading</label>
-											<input type="text" name="heading" class="form-control" value="<?php echo htmlspecialchars($row['heading']); ?>">
-										</div>
-									<?php endif; ?>
-
-									<?php if (in_array('subheading', $section_def['fields'], true)): ?>
-										<div class="mb-3">
-											<label class="form-label">Tagline <small class="text-muted">(small text above the heading)</small></label>
-											<input type="text" name="subheading" class="form-control" value="<?php echo htmlspecialchars($row['subheading']); ?>">
-										</div>
-									<?php endif; ?>
-
-									<?php if (in_array('body', $section_def['fields'], true)): ?>
-										<div class="mb-3">
-											<label class="form-label">Body Text</label>
-											<textarea name="body" class="form-control" rows="5"><?php echo htmlspecialchars($row['body']); ?></textarea>
-										</div>
-									<?php endif; ?>
-
-									<?php if (in_array('check1', $section_def['fields'], true) || in_array('check2', $section_def['fields'], true)): ?>
-										<div class="row">
-											<?php if (in_array('check1', $section_def['fields'], true)): ?>
-												<div class="mb-3 col-lg-6">
-													<label class="form-label">Checkmark Line 1</label>
-													<input type="text" name="check1" class="form-control" value="<?php echo htmlspecialchars($row['check1'] ?? ''); ?>">
-												</div>
-											<?php endif; ?>
-											<?php if (in_array('check2', $section_def['fields'], true)): ?>
-												<div class="mb-3 col-lg-6">
-													<label class="form-label">Checkmark Line 2</label>
-													<input type="text" name="check2" class="form-control" value="<?php echo htmlspecialchars($row['check2'] ?? ''); ?>">
-												</div>
-											<?php endif; ?>
-										</div>
-									<?php endif; ?>
-
-									<?php if (in_array('list1', $section_def['fields'], true) || in_array('list2', $section_def['fields'], true)): ?>
-										<div class="row">
-											<?php if (in_array('list1', $section_def['fields'], true)): ?>
-												<div class="mb-3 col-lg-6">
-													<label class="form-label">Checklist Item 1</label>
-													<input type="text" name="list1" class="form-control" value="<?php echo htmlspecialchars($row['list1'] ?? ''); ?>">
-												</div>
-											<?php endif; ?>
-											<?php if (in_array('list2', $section_def['fields'], true)): ?>
-												<div class="mb-3 col-lg-6">
-													<label class="form-label">Checklist Item 2</label>
-													<input type="text" name="list2" class="form-control" value="<?php echo htmlspecialchars($row['list2'] ?? ''); ?>">
-												</div>
-											<?php endif; ?>
-										</div>
-									<?php endif; ?>
-
-									<?php if (in_array('button_text', $section_def['fields'], true) || in_array('button_link', $section_def['fields'], true)): ?>
-										<div class="row">
-											<?php if (in_array('button_text', $section_def['fields'], true)): ?>
-												<div class="mb-3 col-lg-6">
-													<label class="form-label">Button Text</label>
-													<input type="text" name="button_text" class="form-control" value="<?php echo htmlspecialchars($row['button_text'] ?? ''); ?>">
-												</div>
-											<?php endif; ?>
-											<?php if (in_array('button_link', $section_def['fields'], true)): ?>
-												<div class="mb-3 col-lg-6">
-													<label class="form-label">Button Link</label>
-													<input type="text" name="button_link" class="form-control" value="<?php echo htmlspecialchars($row['button_link'] ?? ''); ?>">
-												</div>
-											<?php endif; ?>
-										</div>
-									<?php endif; ?>
+									<?php
+										// Text fields are pre-filled with what the site currently shows: the
+										// saved text, or the page's default copy if nothing has been saved yet.
+										$text_order = ['subheading', 'heading', 'body', 'check1', 'check2', 'list1', 'list2', 'button_text', 'button_link'];
+									?>
+									<div class="row">
+										<?php foreach ($text_order as $field): ?>
+											<?php if (!in_array($field, $section_def['fields'], true)) continue; ?>
+											<?php $value = trim((string) ($row[$field] ?? '')) !== '' ? $row[$field] : ($defaults[$field] ?? ''); ?>
+											<div class="mb-3 <?php echo in_array($field, ['heading', 'body', 'subheading'], true) ? 'col-12' : 'col-lg-6'; ?>">
+												<label class="form-label"><?php echo $field_labels[$field]; ?></label>
+												<?php if ($field === 'body'): ?>
+													<textarea name="body" class="form-control" rows="5"><?php echo htmlspecialchars($value); ?></textarea>
+												<?php else: ?>
+													<input type="text" name="<?php echo $field; ?>" class="form-control" value="<?php echo htmlspecialchars($value); ?>">
+												<?php endif; ?>
+											</div>
+										<?php endforeach; ?>
+									</div>
 
 									<?php if (in_array('image', $section_def['fields'], true) || in_array('image2', $section_def['fields'], true)): ?>
 										<div class="row">
-											<?php if (in_array('image', $section_def['fields'], true)): ?>
+											<?php foreach (['image', 'image2'] as $field): ?>
+												<?php if (!in_array($field, $section_def['fields'], true)) continue; ?>
+												<?php $current = ($row[$field] ?? '') ?: ($defaults[$field] ?? ''); ?>
 												<div class="mb-3 col-lg-6">
-													<label class="form-label">Photo 1</label>
-													<input type="hidden" name="existing_image" value="<?php echo htmlspecialchars($row['image'] ?? ''); ?>">
-													<?php if (!empty($row['image'])): ?><div class="mb-2"><img src="<?php echo htmlspecialchars($row['image']); ?>" style="max-height:100px; border-radius:8px;"></div><?php endif; ?>
-													<input type="file" name="image" class="form-control" accept="image/*">
+													<label class="form-label"><?php echo $field_labels[$field]; ?></label>
+													<input type="hidden" name="existing_<?php echo $field; ?>" value="<?php echo htmlspecialchars($row[$field] ?? ''); ?>">
+													<?php if ($current): ?><div class="mb-2"><img src="<?php echo htmlspecialchars(admin_media_url($current)); ?>" style="max-height:100px; border-radius:8px;" alt=""></div><?php endif; ?>
+													<input type="file" name="<?php echo $field; ?>" class="form-control" accept="image/*">
 												</div>
-											<?php endif; ?>
-											<?php if (in_array('image2', $section_def['fields'], true)): ?>
-												<div class="mb-3 col-lg-6">
-													<label class="form-label">Photo 2</label>
-													<input type="hidden" name="existing_image2" value="<?php echo htmlspecialchars($row['image2'] ?? ''); ?>">
-													<?php if (!empty($row['image2'])): ?><div class="mb-2"><img src="<?php echo htmlspecialchars($row['image2']); ?>" style="max-height:100px; border-radius:8px;"></div><?php endif; ?>
-													<input type="file" name="image2" class="form-control" accept="image/*">
-												</div>
-											<?php endif; ?>
+											<?php endforeach; ?>
 										</div>
 									<?php endif; ?>
 
-									<small class="text-muted d-block mb-3">Leave text fields blank to fall back to the page's default content. Leave photo uploads blank to keep the current photo.</small>
+									<small class="text-muted d-block mb-3">Leave a photo upload empty to keep the current photo. Clearing a text field puts back the original wording.</small>
 
 									<a href="sections.php?page=<?php echo urlencode($page_key); ?>" class="btn btn-outline-secondary">Cancel</a>
 									<button type="submit" class="btn btn-primary">Save Section</button>

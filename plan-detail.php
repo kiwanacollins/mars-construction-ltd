@@ -1,6 +1,7 @@
 <?php $page_title = "Plan Detail"; $home = false; ?>
 <?php
 require_once __DIR__ . '/Admin/config/db.php';
+require_once __DIR__ . '/parts/sections.php';
 
 $property = null;
 if (!empty($_GET['slug'])) {
@@ -48,7 +49,7 @@ function bath_display($value) {
 
 $images = array_values(array_filter($property_files, fn($f) => $f['file_type'] === 'image'));
 $documents = array_values(array_filter($property_files, fn($f) => $f['file_type'] === 'document'));
-$cover_image = $images ? 'Admin/' . $images[0]['file_path'] : 'assets/images/resource/news-10.jpg';
+$cover_image = $images ? media_url($images[0]['file_path']) : 'assets/images/resource/news-10.jpg';
 
 $recent_plans = $pdo->query(
     "SELECT p.*, (SELECT file_path FROM property_files pf WHERE pf.property_id = p.id ORDER BY pf.is_cover DESC, pf.id ASC LIMIT 1) AS cover_image
@@ -196,7 +197,7 @@ if (!empty($property['id']) && !empty($property['category'])) {
 												<!-- Slide -->
 												<div class="swiper-slide">
 													<div class="image">
-														<img src="<?php echo htmlspecialchars('Admin/' . $img['file_path']); ?>" alt="" />
+														<img src="<?php echo htmlspecialchars(media_url($img['file_path'])); ?>" alt="" />
 													</div>
 												</div>
 											<?php endforeach; ?>
@@ -224,7 +225,7 @@ if (!empty($property['id']) && !empty($property['category'])) {
 								<h4 class="property-detail_subheading">Downloadable Files</h4>
 								<ul class="property-detail_checklist">
 									<?php foreach ($documents as $doc): ?>
-										<li><i class="flaticon-checked"></i><a href="<?php echo htmlspecialchars('Admin/' . $doc['file_path']); ?>" target="_blank"><?php echo htmlspecialchars($doc['original_name']); ?></a></li>
+										<li><i class="flaticon-checked"></i><a href="<?php echo htmlspecialchars(media_url($doc['file_path'])); ?>" target="_blank"><?php echo htmlspecialchars($doc['original_name']); ?></a></li>
 									<?php endforeach; ?>
 								</ul>
 								<?php endif; ?>
@@ -336,7 +337,7 @@ if (!empty($property['id']) && !empty($property['category'])) {
 									<h5 class="sidebar-widget_title">Recent Plans</h5>
 									<?php foreach ($recent_plans as $rp): ?>
 										<div class="post">
-											<div class="thumb"><a href="plan-detail.php?slug=<?php echo urlencode($rp['slug']); ?>"><img src="<?php echo htmlspecialchars($rp['cover_image'] ? 'Admin/' . $rp['cover_image'] : 'assets/images/resource/post-thumb-4.jpg'); ?>" alt=""></a></div>
+											<div class="thumb"><a href="plan-detail.php?slug=<?php echo urlencode($rp['slug']); ?>"><img src="<?php echo htmlspecialchars(media_url($rp['cover_image'], 'assets/images/resource/post-thumb-4.jpg')); ?>" alt=""></a></div>
 											<h6><a href="plan-detail.php?slug=<?php echo urlencode($rp['slug']); ?>"><?php echo htmlspecialchars($rp['title']); ?></a></h6>
 											<div class="post-date">$<?php echo number_format($rp['price'], 0); ?></div>
 										</div>

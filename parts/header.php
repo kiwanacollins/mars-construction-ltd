@@ -9,37 +9,56 @@ if (!isset($pdo)) {
     require_once __DIR__ . '/../Admin/config/db.php';
 }
 require_once __DIR__ . '/cart.php';
+require_once __DIR__ . '/sections.php';
 
 $site_settings = [];
 foreach ($pdo->query('SELECT `key`, `value` FROM site_settings') as $row) {
     $site_settings[$row['key']] = $row['value'];
 }
 
-$menu_rows = $pdo->query('SELECT * FROM menu_items ORDER BY sort_order, id')->fetchAll();
-$menu_by_parent = [];
+// Site navigation: CMS > Menus > Main Menu (top-level items, in order). Plan categories
+// ticked "Show in navbar" (Plans > Plan Categories) are slotted in right after the item
+// that links to plans.php. The same list feeds the blue bar and the mobile menu.
+$current_page_key = basename($_SERVER['SCRIPT_NAME']);
+$nav_items = [];
+try {
+    $menu_rows = $pdo->query('SELECT label, url FROM menu_items WHERE parent_id IS NULL OR parent_id = 0 ORDER BY sort_order, id')->fetchAll();
+} catch (PDOException $e) {
+    $menu_rows = [];
+}
+try {
+    $nav_categories = $pdo->query('SELECT name FROM plan_categories WHERE show_in_nav = 1 ORDER BY sort_order, name')->fetchAll(PDO::FETCH_COLUMN);
+} catch (PDOException $e) {
+    // Not migrated yet: keep the original navbar (every category except Modern Villas).
+    $nav_categories = array_values(array_diff($pdo->query('SELECT name FROM plan_categories ORDER BY sort_order, name')->fetchAll(PDO::FETCH_COLUMN), ['Modern Villas']));
+}
+$nav_categories_placed = false;
 foreach ($menu_rows as $row) {
-    $menu_by_parent[$row['parent_id'] ?? 0][] = $row;
+    $nav_items[] = ['label' => $row['label'], 'url' => $row['url']];
+    if (!$nav_categories_placed && preg_match('#(^|/)plans\.php$#', (string) $row['url'])) {
+        foreach ($nav_categories as $cat_name) {
+            $nav_items[] = ['label' => $cat_name, 'url' => 'plans.php?category=' . urlencode($cat_name)];
+        }
+        $nav_categories_placed = true;
+    }
 }
 
-function render_menu_branch($menu_by_parent, $parent_id, $depth = 0) {
-    $items = $menu_by_parent[$parent_id] ?? [];
-    if (!$items) {
-        return;
+// True when a menu link points at the page being viewed (category links compare the ?category too).
+function nav_item_active($url, $current_page_key) {
+    $parts = parse_url((string) $url);
+    $page = basename($parts['path'] ?? '') ?: 'index.php';
+    if ($page !== $current_page_key) {
+        return false;
     }
-    foreach ($items as $item) {
-        $children = $menu_by_parent[$item['id']] ?? [];
-        $has_children = !empty($children);
-        $icon = !empty($item['icon']) ? '<i class="' . htmlspecialchars($item['icon']) . '" style="margin-right:6px;"></i>' : '';
-        echo '<li' . ($has_children ? ' class="dropdown"' : '') . '>';
-        echo '<a href="' . htmlspecialchars($item['url']) . '">' . $icon . htmlspecialchars($item['label']) . '</a>';
-        if ($has_children) {
-            echo '<ul>';
-            render_menu_branch($menu_by_parent, $item['id'], $depth + 1);
-            echo '</ul>';
-        }
-        echo '</li>';
-    }
+    parse_str($parts['query'] ?? '', $query);
+    return ($query['category'] ?? '') === ($_GET['category'] ?? '');
 }
+
+$brand_name = trim($site_settings['header_brand_name'] ?? '') ?: 'Mars Construction';
+$brand_words = preg_split('/\s+/', $brand_name, 2);
+$site_logo = media_url($site_settings['header_logo'] ?? '', 'assets/images/Mars-web-Logo.svg');
+$quote_text = trim($site_settings['header_quote_text'] ?? '') ?: 'Get A Quote';
+$quote_link = trim($site_settings['header_quote_link'] ?? '') ?: 'contact.php';
 ?>
 <!DOCTYPE html>
 <html>
@@ -47,17 +66,17 @@ function render_menu_branch($menu_by_parent, $parent_id, $depth = 0) {
 <meta charset="utf-8">
 <title><?php
 	if (!empty($home)) {
-		echo 'Mars Construction';
+		echo htmlspecialchars($brand_name);
 	} elseif (isset($page_title)) {
-		echo htmlspecialchars($page_title) . ' | Mars Construction';
+		echo htmlspecialchars($page_title . ' | ' . $brand_name);
 	} else {
-		echo 'Mars Construction';
+		echo htmlspecialchars($brand_name);
 	}
 ?></title>
 <?php if (!empty($meta_description)): ?>
 <meta name="description" content="<?php echo htmlspecialchars($meta_description); ?>">
 <meta property="og:type" content="website">
-<meta property="og:title" content="<?php echo htmlspecialchars($page_title . ' | Mars Construction'); ?>">
+<meta property="og:title" content="<?php echo htmlspecialchars(($page_title ?? $brand_name) . ' | ' . $brand_name); ?>">
 <meta property="og:description" content="<?php echo htmlspecialchars($meta_description); ?>">
 <?php if (!empty($og_image)): ?><meta property="og:image" content="<?php echo htmlspecialchars('https://' . ($_SERVER['HTTP_HOST'] ?? '') . '/' . $og_image); ?>">
 <?php endif; ?>
@@ -96,13 +115,12 @@ function render_menu_branch($menu_by_parent, $parent_id, $depth = 0) {
 <link href="assets/css/brand-overrides.css?v=<?php echo filemtime(__DIR__ . '/../assets/css/brand-overrides.css'); ?>" rel="stylesheet">
 
 <?php
-$current_page_key = basename($_SERVER['SCRIPT_NAME']);
 $pbstmt = $pdo->prepare('SELECT image FROM page_title_backgrounds WHERE page_key = ?');
 $pbstmt->execute([$current_page_key]);
 $page_title_bg = $pbstmt->fetchColumn();
 ?>
 <?php if ($page_title_bg): ?>
-<style>.page-title{ background-image:url('<?php echo htmlspecialchars('Admin/' . $page_title_bg); ?>'); background-size:cover; background-position:center; }</style>
+<style>.page-title{ background-image:url('<?php echo htmlspecialchars(media_url($page_title_bg)); ?>'); background-size:cover; background-position:center; }</style>
 <?php endif; ?>
 
 <!-- Fonts -->
@@ -136,13 +154,13 @@ $page_title_bg = $pbstmt->fetchColumn();
 
 						<!-- Logo Box -->
 						<div class="logo-box">
-							<div class="logo"><a href="index.php"><img src="<?php echo !empty($site_settings['header_logo']) ? htmlspecialchars('Admin/' . $site_settings['header_logo']) : 'assets/images/Mars-web-Logo.svg'; ?>" alt="" title=""></a></div>
+							<div class="logo"><a href="index.php"><img src="<?php echo htmlspecialchars($site_logo); ?>" alt="<?php echo htmlspecialchars($brand_name); ?>"></a></div>
 						</div>
 						<!-- End Logo Box -->
 
 						<!-- Nav Outer -->
 						<div class="nav-outer d-flex align-items-center flex-wrap">
-							<a href="index.php" class="header-brandname">Mars <span>Construction</span></a>
+							<a href="index.php" class="header-brandname"><?php echo htmlspecialchars($brand_words[0]); ?><?php if (isset($brand_words[1])): ?> <span><?php echo htmlspecialchars($brand_words[1]); ?></span><?php endif; ?></a>
 						</div>
 						<!-- End Nav Outer -->
 
@@ -191,15 +209,14 @@ $page_title_bg = $pbstmt->fetchColumn();
 			<div class="close-btn"><span class="icon flaticon-close-1"></span></div>
 
 			<nav class="menu-box">
-				<div class="nav-logo"><a href="index.php"><img src="assets/images/Mars-Logo.svg" alt="" title=""></a></div>
+				<div class="nav-logo"><a href="index.php"><img src="<?php echo htmlspecialchars($site_logo); ?>" alt="<?php echo htmlspecialchars($brand_name); ?>"></a></div>
 				<div class="menu-outer">
 					<div class="navbar-collapse collapse clearfix">
 						<ul class="navigation clearfix">
-							<li><a href="index.php">Home</a></li>
-							<li><a href="plans.php">House Plans</a></li>
-							<li><a href="construction.php">General Construction</a></li>
-							<li><a href="property-management.php">Property Management</a></li>
-							<li><a href="steel-fabrication.php">Steel Fabrication</a></li>
+							<?php foreach ($nav_items as $nav_item): ?>
+								<li<?php echo nav_item_active($nav_item['url'], $current_page_key) ? ' class="current"' : ''; ?>><a href="<?php echo htmlspecialchars($nav_item['url']); ?>"><?php echo htmlspecialchars($nav_item['label']); ?></a></li>
+							<?php endforeach; ?>
+							<li><a href="<?php echo htmlspecialchars($quote_link); ?>"><?php echo htmlspecialchars($quote_text); ?></a></li>
 						</ul>
 					</div>
 				</div>

@@ -83,37 +83,47 @@
 										<div class="mb-3 col-lg-4">
 											<label class="form-label">Current Logo</label>
 											<div>
-												<img src="<?php echo !empty($settings['header_logo']) ? htmlspecialchars($settings['header_logo']) : '../assets/images/Mars-web-Logo.svg'; ?>" alt="Logo preview" style="max-height:70px; background:#eee; padding:8px; border-radius:6px;">
+												<img src="<?php echo htmlspecialchars(admin_media_url($settings['header_logo'] ?? '') ?: '../assets/images/Mars-web-Logo.svg'); ?>" alt="Logo preview" style="max-height:70px; background:#eee; padding:8px; border-radius:6px;">
 											</div>
 										</div>
 										<div class="mb-3 col-lg-8">
-											<label class="form-label">Replace Logo <small class="text-muted">(shown in the site header; leave blank to keep the current logo)</small></label>
+											<label class="form-label">Replace Logo <small class="text-muted">(used in the site header, mobile menu and footer; leave blank to keep the current logo)</small></label>
 											<input type="file" name="header_logo_upload" class="form-control" accept="image/*">
 										</div>
 									</div>
 
 									<hr class="my-4">
-									<h5 class="mb-3">Header Button</h5>
+									<h5 class="mb-3">Company Name</h5>
+									<div class="row">
+										<div class="mb-3 col-lg-6">
+											<label class="form-label">Name beside the logo <small class="text-muted">(first word shows in blue, the rest in red; also used in browser tab titles)</small></label>
+											<input type="text" name="header_brand_name" class="form-control" placeholder="Mars Construction" value="<?php echo ss($settings, 'header_brand_name'); ?>">
+										</div>
+									</div>
+
+									<hr class="my-4">
+									<h5 class="mb-3">Quote Button <small class="text-muted">(white button at the end of the blue menu bar)</small></h5>
 									<div class="row">
 										<div class="mb-3 col-lg-6">
 											<label class="form-label">Button Text</label>
-											<input type="text" name="header_cta_text" class="form-control" value="<?php echo ss($settings, 'header_cta_text'); ?>">
+											<input type="text" name="header_quote_text" class="form-control" placeholder="Get A Quote" value="<?php echo ss($settings, 'header_quote_text'); ?>">
 										</div>
 										<div class="mb-3 col-lg-6">
 											<label class="form-label">Button Link</label>
-											<input type="text" name="header_cta_url" class="form-control" value="<?php echo ss($settings, 'header_cta_url'); ?>">
+											<input type="text" name="header_quote_link" class="form-control" placeholder="contact.php" value="<?php echo ss($settings, 'header_quote_link'); ?>">
 										</div>
 									</div>
+									<p class="text-muted small">The menu items in the blue bar are edited in <a href="menu-items.php">CMS &gt; Menus &gt; Main Menu</a>; plan categories are added to it from <a href="plan-categories.php">Plans &gt; Plan Categories</a>.</p>
 
 									<hr class="my-4">
 									<h5 class="mb-3">Header Contact Info</h5>
 									<div class="row">
 										<div class="mb-3 col-lg-4">
-											<label class="form-label">Header Phone Number <small class="text-muted">(shown as text in the top bar; leave blank to hide)</small></label>
+											<label class="form-label">Phone Number <small class="text-muted">(phone icon in the header and the line on the homepage banner; blank hides them)</small></label>
 											<input type="text" name="header_phone" class="form-control" placeholder="+256 700 123 456" value="<?php echo ss($settings, 'header_phone'); ?>">
 										</div>
 										<div class="mb-3 col-lg-4">
-											<label class="form-label">Header Email <small class="text-muted">(shown as text in the top bar; leave blank to hide)</small></label>
+											<label class="form-label">Email <small class="text-muted">(shown on the homepage banner; blank hides it)</small></label>
 											<input type="text" name="header_email" class="form-control" placeholder="info@marsconstruction.com" value="<?php echo ss($settings, 'header_email'); ?>">
 										</div>
 										<div class="mb-3 col-lg-4">

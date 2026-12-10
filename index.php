@@ -1,5 +1,6 @@
-<?php $page_title = "Mars Construction"; $home = true; ?>
+<?php $home = true; ?>
 <?php require_once __DIR__ . '/parts/header.php'; ?>
+<?php require_once __DIR__ . '/parts/sections.php'; ?>
 	<!-- End Main Header -->
 
 	<?php
@@ -8,7 +9,7 @@
 			$hero_slides = [[
 				'heading' => 'Let’s Unlock Dream Home here',
 				'subheading' => 'real estate',
-				'description' => 'Lorem ipsum dolor sit amet consectetur adipiscing elit Ut et massa mi. Aliquam in hendrerit urna. Pellentesque sit amet sapien fringilla, mattis ligula consectetur, ultrices mauris.',
+				'description' => 'Add your banner slides in Admin > Homepage > Hero Slides.',
 				'button_text' => '',
 				'button_link' => '',
 				'image' => 'assets/images/main-slider/2.jpg',
@@ -38,12 +39,21 @@
 
 	<!-- Banner Two -->
 	<section class="banner-two">
-		<div class="banner-two_info"><a href="mailto:support@palace.com">support@palace.com</a> <span><a href="tel:+815-804-8928">815-804-8928</a></span></div>
+		<?php
+			// Email/phone line on the banner: Admin > Header Settings (Email, Phone Number).
+			$banner_email = trim($site_settings['header_email'] ?? '');
+			$banner_phone = trim($site_settings['header_phone'] ?? '');
+		?>
+		<?php if ($banner_email !== '' || $banner_phone !== ''): ?>
+			<div class="banner-two_info">
+				<?php if ($banner_email !== ''): ?><a href="mailto:<?php echo htmlspecialchars($banner_email); ?>"><?php echo htmlspecialchars($banner_email); ?></a><?php endif; ?>
+				<?php if ($banner_phone !== ''): ?><span><a href="tel:<?php echo htmlspecialchars(str_replace(' ', '', $banner_phone)); ?>"><?php echo htmlspecialchars($banner_phone); ?></a></span><?php endif; ?>
+			</div>
+		<?php endif; ?>
 		<div class="banner-two_socials">
-			<a class="fa-brands fa-facebook-f fa-fw" href="#"></a>
-			<a class="fa-brands fa-instagram fa-fw" href="#"></a>
-			<a class="fa-brands fa-twitter fa-fw" href="#"></a>
-			<a class="fa-brands fa-youtube fa-fw" href="#"></a>
+			<?php foreach (['footer_facebook' => 'fa-facebook-f', 'footer_instagram' => 'fa-instagram', 'footer_twitter' => 'fa-twitter', 'footer_youtube' => 'fa-youtube', 'footer_tiktok' => 'fa-tiktok'] as $social_key => $social_icon): ?>
+				<?php if (!empty($site_settings[$social_key])): ?><a class="fa-brands <?php echo $social_icon; ?> fa-fw" href="<?php echo htmlspecialchars($site_settings[$social_key]); ?>" target="_blank" rel="noopener" aria-label="<?php echo ucfirst(str_replace('footer_', '', $social_key)); ?>"></a><?php endif; ?>
+			<?php endforeach; ?>
 		</div>
 
 		<div class="banner-two_slider swiper-container">
@@ -128,76 +138,34 @@
 	</script>
 	<?php endif; ?>
 
-	<!-- Modern Villas -->
+	<!-- Plan Category Showcases: one section per category ticked "Show on homepage"
+	     in Admin > Plans > Plan Categories, in that page's order. -->
 	<?php
-		$modern_villas = $pdo->query(
-			"SELECT p.*, (SELECT file_path FROM property_files pf WHERE pf.property_id = p.id ORDER BY pf.is_cover DESC, pf.id ASC LIMIT 1) AS cover_image
-			 FROM properties p WHERE p.category = 'Modern Villas' ORDER BY p.featured DESC, p.created_at DESC"
-		)->fetchAll();
-	?>
-	<?php if ($modern_villas): ?>
-	<section class="property-one style-two modern-villas-one">
-		<div class="auto-container">
-			<!-- Sec Title -->
-			<div class="sec-title">
-				<div class="sec-title_title">New Collection</div>
-				<h2 class="sec-title_heading">Modern Villas</h2>
-			</div>
-			<div class="row clearfix">
-				<?php foreach ($modern_villas as $plan): ?>
-					<!-- Property Block One / Style Two -->
-					<div class="property-block_one style-two col-lg-3 col-md-6 col-sm-12">
-						<div class="property-block_one-inner">
-							<div class="property-block_one-image">
-								<?php if ($plan['featured']): ?><div class="property-block_one-title">Featured</div><?php endif; ?>
-								<a class="property-block_one-heart" href="plan-detail.php?slug=<?php echo urlencode($plan['slug']); ?>"><i class="flaticon-heart"></i></a>
-								<a href="plan-detail.php?slug=<?php echo urlencode($plan['slug']); ?>" class="property-block_one-image-link">
-									<img src="<?php echo htmlspecialchars($plan['cover_image'] ? 'Admin/' . $plan['cover_image'] : 'assets/images/resource/property-1.jpg'); ?>" alt="" />
-									<div class="property-block_one-image-content">
-										<h4 class="property-block_one-heading"><?php echo htmlspecialchars($plan['title']); ?></h4>
-										<ul class="property-block_one-info">
-											<li><span><img src="assets/images/icons/bed.svg" alt="" /></span><?php echo (int) $plan['bedrooms']; ?> Bed</li>
-											<li><span><img src="assets/images/icons/bath.svg" alt="" /></span><?php echo rtrim(rtrim(number_format($plan['bathrooms'], 1), '0'), '.'); ?> Bath</li>
-											<li><span><img src="assets/images/icons/square.svg" alt="" /></span><?php echo number_format($plan['area_sqft']); ?> sqft</li>
-										</ul>
-									</div>
-								</a>
-							</div>
-						</div>
-					</div>
-				<?php endforeach; ?>
-			</div>
-		</div>
-	</section>
-	<?php endif; ?>
-	<!-- End Modern Villas -->
-
-	<!-- Other Categories -->
-	<?php
-		$home_other_categories = [
-			'Villas' => 'Hand-Picked',
-			'Apartments' => 'City Living',
-			'Residential' => 'Everyday Comfort',
-			'Hotels' => 'Hospitality',
-			'Country Homes' => 'Rural Retreats',
-		];
-		foreach ($home_other_categories as $category_name => $category_eyebrow):
-			$category_plans = $pdo->prepare(
-				"SELECT p.*, (SELECT file_path FROM property_files pf WHERE pf.property_id = p.id ORDER BY pf.is_cover DESC, pf.id ASC LIMIT 1) AS cover_image
-				 FROM properties p WHERE p.category = ? ORDER BY p.featured DESC, p.created_at DESC"
-			);
-			$category_plans->execute([$category_name]);
-			$category_plans = $category_plans->fetchAll();
+		try {
+			$home_categories = $pdo->query('SELECT name, home_tagline FROM plan_categories WHERE show_on_home = 1 ORDER BY sort_order, name')->fetchAll();
+		} catch (PDOException $e) {
+			// Database not migrated yet (Admin > Settings > Database Migration): show every category.
+			$home_categories = $pdo->query('SELECT name, NULL AS home_tagline FROM plan_categories ORDER BY sort_order, name')->fetchAll();
+		}
+		$home_category_plans = $pdo->prepare(
+			"SELECT p.*, (SELECT file_path FROM property_files pf WHERE pf.property_id = p.id AND pf.file_type = 'image' ORDER BY pf.is_cover DESC, pf.id ASC LIMIT 1) AS cover_image
+			 FROM properties p WHERE p.category = ? ORDER BY p.featured DESC, p.created_at DESC LIMIT 8"
+		);
+		$home_category_first = true;
+		foreach ($home_categories as $home_category):
+			$home_category_plans->execute([$home_category['name']]);
+			$category_plans = $home_category_plans->fetchAll();
 			if (!$category_plans) {
 				continue;
 			}
+			$category_name = $home_category['name'];
 	?>
-	<section class="property-one style-two">
+	<section class="property-one style-two home-category<?php echo $home_category_first ? ' home-category--first' : ''; ?>">
 		<div class="auto-container">
 			<!-- Sec Title -->
 			<div class="sec-title d-flex justify-content-between align-items-end flex-wrap">
 				<div>
-					<div class="sec-title_title"><?php echo htmlspecialchars($category_eyebrow); ?></div>
+					<?php if (!empty($home_category['home_tagline'])): ?><div class="sec-title_title"><?php echo htmlspecialchars($home_category['home_tagline']); ?></div><?php endif; ?>
 					<h2 class="sec-title_heading"><?php echo htmlspecialchars($category_name); ?></h2>
 				</div>
 				<a href="plans.php?category=<?php echo urlencode($category_name); ?>" class="theme-btn btn-style-two"><span class="btn-wrap"><span class="text-one">View All <?php echo htmlspecialchars($category_name); ?></span><span class="text-two">View All <?php echo htmlspecialchars($category_name); ?></span></span></a>
@@ -211,7 +179,7 @@
 								<?php if ($plan['featured']): ?><div class="property-block_one-title">Featured</div><?php endif; ?>
 								<a class="property-block_one-heart" href="plan-detail.php?slug=<?php echo urlencode($plan['slug']); ?>"><i class="flaticon-heart"></i></a>
 								<a href="plan-detail.php?slug=<?php echo urlencode($plan['slug']); ?>" class="property-block_one-image-link">
-									<img src="<?php echo htmlspecialchars($plan['cover_image'] ? 'Admin/' . $plan['cover_image'] : 'assets/images/resource/property-1.jpg'); ?>" alt="" />
+									<img src="<?php echo htmlspecialchars(media_url($plan['cover_image'], 'assets/images/resource/property-1.jpg')); ?>" alt="<?php echo htmlspecialchars($plan['title']); ?>" />
 									<div class="property-block_one-image-content">
 										<h4 class="property-block_one-heading"><?php echo htmlspecialchars($plan['title']); ?></h4>
 										<ul class="property-block_one-info">
@@ -228,16 +196,17 @@
 			</div>
 		</div>
 	</section>
-	<?php endforeach; ?>
-	<!-- End Other Categories -->
+	<?php $home_category_first = false; endforeach; ?>
+	<!-- End Plan Category Showcases -->
 
 	<!-- Property One -->
 	<section class="property-one style-two">
 		<div class="auto-container">
 			<!-- Sec Title -->
 			<div class="sec-title">
-				<div class="sec-title_title">Latest Plans</div>
-				<h2 class="sec-title_heading">Explore Featured Plans</h2>
+				<?php $sec = section($pdo, 'home', 'featured_plans'); ?>
+				<div class="sec-title_title"><?php echo htmlspecialchars($sec['subheading']); ?></div>
+				<h2 class="sec-title_heading"><?php echo htmlspecialchars($sec['heading']); ?></h2>
 			</div>
 			<?php
 				$home_plans = $pdo->query(
@@ -258,7 +227,7 @@
 									<?php if ($plan['featured']): ?><div class="property-block_one-title">Featured</div><?php endif; ?>
 									<a class="property-block_one-heart" href="plan-detail.php?slug=<?php echo urlencode($plan['slug']); ?>"><i class="flaticon-heart"></i></a>
 									<a href="plan-detail.php?slug=<?php echo urlencode($plan['slug']); ?>" class="property-block_one-image-link">
-										<img src="<?php echo htmlspecialchars($plan['cover_image'] ? 'Admin/' . $plan['cover_image'] : 'assets/images/resource/property-1.jpg'); ?>" alt="" />
+										<img src="<?php echo htmlspecialchars(media_url($plan['cover_image'], 'assets/images/resource/property-1.jpg')); ?>" alt="" />
 										<div class="property-block_one-image-content">
 											<h4 class="property-block_one-heading"><?php echo htmlspecialchars($plan['title']); ?></h4>
 											<ul class="property-block_one-info">
@@ -300,8 +269,9 @@
 		<div class="auto-container">
 			<!-- Sec Title -->
 			<div class="sec-title">
-				<div class="sec-title_title">Fresh Off The Press</div>
-				<h2 class="sec-title_heading">Latest Plans</h2>
+				<?php $sec = section($pdo, 'home', 'latest_plans'); ?>
+				<div class="sec-title_title"><?php echo htmlspecialchars($sec['subheading']); ?></div>
+				<h2 class="sec-title_heading"><?php echo htmlspecialchars($sec['heading']); ?></h2>
 			</div>
 			<div class="row clearfix" id="latest-plans-feed">
 				<?php foreach ($home_latest_plans as $plan) { echo render_feed_card($plan); } ?>
@@ -386,12 +356,13 @@
 	<!-- Buy Ready Plans Banner -->
 	<section class="plans-cta-one">
 		<div class="auto-container">
-			<a href="plans.php" class="plans-cta-one_inner">
+			<?php $sec = section($pdo, 'home', 'plans_cta'); ?>
+			<a href="<?php echo htmlspecialchars($sec['button_link']); ?>" class="plans-cta-one_inner">
 				<div class="plans-cta-one_icon"><i class="flaticon-up-right-arrow"></i></div>
 				<div class="plans-cta-one_content">
-					<div class="plans-cta-one_label">Ready To Build</div>
-					<h3 class="plans-cta-one_heading">Buy Ready House Plans</h3>
-					<div class="plans-cta-one_text">Curated, architect-approved designs available now</div>
+					<div class="plans-cta-one_label"><?php echo htmlspecialchars($sec['subheading']); ?></div>
+					<h3 class="plans-cta-one_heading"><?php echo htmlspecialchars($sec['heading']); ?></h3>
+					<div class="plans-cta-one_text"><?php echo htmlspecialchars($sec['body']); ?></div>
 				</div>
 				<div class="plans-cta-one_arrow"><i class="flaticon-up-right-arrow"></i></div>
 			</a>
@@ -404,8 +375,9 @@
 		<div class="auto-container">
 			<!-- Sec Title -->
 			<div class="sec-title">
-				<div class="sec-title_title">Our Services</div>
-				<h2 class="sec-title_heading">Take a stroll around surroundings.</h2>
+				<?php $sec = section($pdo, 'home', 'services'); ?>
+				<div class="sec-title_title"><?php echo htmlspecialchars($sec['subheading']); ?></div>
+				<h2 class="sec-title_heading"><?php echo htmlspecialchars($sec['heading']); ?></h2>
 			</div>
 			<?php $home_service_cards = $pdo->query('SELECT * FROM home_service_cards ORDER BY sort_order, id')->fetchAll(); ?>
 			<div class="three-items_slider swiper-container">
@@ -417,7 +389,7 @@
 							<!-- Service Block One -->
 							<div class="service-block_one">
 								<div class="service-block_one-inner">
-									<div class="service-block_one_image" style="background-image:url(<?php echo htmlspecialchars($sc['image'] ? 'Admin/' . $sc['image'] : 'assets/images/resource/services-1.jpg'); ?>)"></div>
+									<div class="service-block_one_image" style="background-image:url(<?php echo htmlspecialchars(media_url($sc['image'], 'assets/images/resource/services-1.jpg')); ?>)"></div>
 									<div class="service-block_one-icon">
 										<i class="<?php echo htmlspecialchars($sc['icon_class'] ?: 'flaticon-building'); ?>"></i>
 									</div>
@@ -451,8 +423,9 @@
 		<div class="auto-container">
 			<!-- Sec Title -->
 			<div class="sec-title centered">
-				<div class="sec-title_title">Our Portfolio</div>
-				<h2 class="sec-title_heading">From Blueprint To Reality</h2>
+				<?php $sec = section($pdo, 'home', 'portfolio'); ?>
+				<div class="sec-title_title"><?php echo htmlspecialchars($sec['subheading']); ?></div>
+				<h2 class="sec-title_heading"><?php echo htmlspecialchars($sec['heading']); ?></h2>
 			</div>
 			<div class="projects-items_slider swiper-container">
 				<div class="swiper-wrapper">
@@ -460,7 +433,7 @@
 						<div class="swiper-slide">
 							<a href="project-detail.php?slug=<?php echo urlencode($proj['slug']); ?>" class="construction-project-card">
 								<div class="construction-project-card_image">
-									<img src="<?php echo htmlspecialchars($proj['cover_image'] ? 'Admin/' . $proj['cover_image'] : 'assets/images/resource/property-1.jpg'); ?>" alt="">
+									<img src="<?php echo htmlspecialchars(media_url($proj['cover_image'], 'assets/images/resource/property-1.jpg')); ?>" alt="">
 								</div>
 								<div class="construction-project-card_body">
 									<h6><?php echo htmlspecialchars($proj['title']); ?></h6>
@@ -499,9 +472,10 @@
 	<section class="cta-one">
 		<div class="auto-container">
 			<div class="cta-one_inner-container d-flex justify-content-between align-items-center flex-wrap">
-				<h1 class="cta-one_title end">let's talk <i><img src="assets/images/icons/arrow.png" alt="" /></i></h1>
+				<?php $sec = section($pdo, 'home', 'cta'); ?>
+				<h1 class="cta-one_title end"><?php echo htmlspecialchars($sec['heading']); ?> <i><img src="assets/images/icons/arrow.png" alt="" /></i></h1>
 				<div class="cta-one_btn">
-					<a class="theme-btn" href="contact.php">Contact Us Now</a>
+					<a class="theme-btn" href="<?php echo htmlspecialchars($sec['button_link']); ?>"><?php echo htmlspecialchars($sec['button_text']); ?></a>
 				</div>
 			</div>
 		</div>

@@ -122,3 +122,15 @@ function save_uploaded_files($files_field, $upload_subdir, $allowed_ext) {
     }
     return $saved;
 }
+
+// Image path as seen from an Admin/ page: uploads live under Admin/uploads/, the
+// site's built-in images under the site root (../assets/...).
+function admin_media_url($path) {
+    if (!$path) {
+        return '';
+    }
+    if (strpos($path, 'uploads/') === 0 || preg_match('#^(https?:)?//#', $path)) {
+        return $path;
+    }
+    return '../' . ltrim($path, '/');
+}

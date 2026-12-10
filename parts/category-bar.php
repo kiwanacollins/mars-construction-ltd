@@ -1,26 +1,19 @@
 <?php
-if (!isset($pdo)) {
-    require_once __DIR__ . '/../Admin/config/db.php';
-}
-$plan_categories_bar = $pdo->query('SELECT * FROM plan_categories ORDER BY sort_order, name')->fetchAll();
-// Modern Villas is left out of the navbar; the category and its plans still exist.
-$plan_categories_bar = array_filter($plan_categories_bar, fn($cat) => $cat['name'] !== 'Modern Villas');
-$active_category = $_GET['category'] ?? '';
+// The blue navigation bar. Items come from $nav_items, built in parts/header.php from
+// CMS > Menus > Main Menu plus the plan categories ticked "Show in navbar" (Plans > Plan
+// Categories). The first item gets the red pill; the quote button comes from Header Settings.
 ?>
 <div class="category-bar">
 	<div class="auto-container">
 		<div class="category-bar_inner">
 			<ul class="category-bar_list">
-				<li class="category-bar_home<?php echo $current_page_key === 'index.php' ? ' active' : ''; ?>"><a href="index.php">Home</a></li>
-				<li class="<?php echo ($current_page_key === 'plans.php' && $active_category === '') ? 'active' : ''; ?>"><a href="plans.php">House Plans</a></li>
-				<?php foreach ($plan_categories_bar as $cat): ?>
-					<li class="<?php echo ($current_page_key === 'plans.php' && $active_category === $cat['name']) ? 'active' : ''; ?>"><a href="plans.php?category=<?php echo urlencode($cat['name']); ?>"><?php echo htmlspecialchars($cat['name']); ?></a></li>
+				<?php foreach ($nav_items as $nav_index => $nav_item):
+					$nav_classes = trim(($nav_index === 0 ? 'category-bar_home' : '') . (nav_item_active($nav_item['url'], $current_page_key) ? ' active' : ''));
+				?>
+					<li<?php echo $nav_classes !== '' ? ' class="' . $nav_classes . '"' : ''; ?>><a href="<?php echo htmlspecialchars($nav_item['url']); ?>"><?php echo htmlspecialchars($nav_item['label']); ?></a></li>
 				<?php endforeach; ?>
-				<li class="<?php echo $current_page_key === 'construction.php' ? 'active' : ''; ?>"><a href="construction.php">General Construction</a></li>
-				<li class="<?php echo $current_page_key === 'property-management.php' ? 'active' : ''; ?>"><a href="property-management.php">Property Management</a></li>
-				<li class="<?php echo $current_page_key === 'steel-fabrication.php' ? 'active' : ''; ?>"><a href="steel-fabrication.php">Steel Fabrication</a></li>
 			</ul>
-			<a href="contact.php" class="category-bar_quote">Get A Quote</a>
+			<a href="<?php echo htmlspecialchars($quote_link); ?>" class="category-bar_quote"><?php echo htmlspecialchars($quote_text); ?></a>
 		</div>
 	</div>
 </div>

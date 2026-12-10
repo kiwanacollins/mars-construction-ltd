@@ -21,9 +21,9 @@
 				
 				<?php
 					require_once __DIR__ . '/parts/sections.php';
-					$about_story = get_page_section($pdo, 'about', 'story');
-					$story_image = !empty($about_story['image']) ? 'Admin/' . $about_story['image'] : 'assets/images/resource/story-4.jpg';
-					$story_image2 = !empty($about_story['image2']) ? 'Admin/' . $about_story['image2'] : 'assets/images/resource/story-5.jpg';
+					$about_story = section($pdo, 'about', 'story');
+					$story_image = media_url($about_story['image'], 'assets/images/resource/story-4.jpg');
+					$story_image2 = media_url($about_story['image2'], 'assets/images/resource/story-5.jpg');
 					$story_tabs = $pdo->query('SELECT * FROM about_story_tabs WHERE id = 1')->fetch() ?: [];
 				?>
 				<!-- Image Column -->
@@ -70,7 +70,7 @@
 								<!-- Tab Btns -->
 								<ul class="tab-btns tab-buttons clearfix">
 									<li data-tab="#prod-mission" class="tab-btn active-btn">Mission</li>
-									<li data-tab="#prod-vission" class="tab-btn">Vission</li>
+									<li data-tab="#prod-vission" class="tab-btn">Vision</li>
 									<li data-tab="#prod-goal" class="tab-btn">Goal</li>
 								</ul>
 								
@@ -128,8 +128,9 @@
 		<div class="auto-container">
 			<!-- Sec Title -->
 			<div class="sec-title centered">
-				<div class="sec-title_title">Our Services</div>
-				<h2 class="sec-title_heading">Take a stroll around <br> surroundings.</h2>
+				<?php $sec = section($pdo, 'about', 'services'); ?>
+				<div class="sec-title_title"><?php echo htmlspecialchars($sec['subheading']); ?></div>
+				<h2 class="sec-title_heading"><?php echo htmlspecialchars($sec['heading']); ?></h2>
 			</div>
 			<div class="row clearfix">
 
@@ -137,7 +138,7 @@
 					<!-- Service Block One -->
 					<div class="service-block_one col-lg-4 col-md-6 col-sm-12">
 						<div class="service-block_one-inner">
-							<div class="service-block_one_image" style="background-image:url(<?php echo htmlspecialchars($sc['image'] ? 'Admin/' . $sc['image'] : 'assets/images/resource/services-1.jpg'); ?>)"></div>
+							<div class="service-block_one_image" style="background-image:url(<?php echo htmlspecialchars(media_url($sc['image'], 'assets/images/resource/services-1.jpg')); ?>)"></div>
 							<div class="service-block_one-icon">
 								<i class="<?php echo htmlspecialchars($sc['icon_class'] ?: 'flaticon-building'); ?>"></i>
 							</div>
@@ -167,8 +168,9 @@
 		<div class="auto-container">
 			<!-- Sec Title -->
 			<div class="sec-title">
-				<div class="sec-title_title">Our teams</div>
-				<h2 class="sec-title_heading">Meet  our Real Estates <br> Professional</h2>
+				<?php $sec = section($pdo, 'about', 'team'); ?>
+				<div class="sec-title_title"><?php echo htmlspecialchars($sec['subheading']); ?></div>
+				<h2 class="sec-title_heading"><?php echo htmlspecialchars($sec['heading']); ?></h2>
 			</div>
 			<div class="four-items_slider swiper-container">
 				<div class="swiper-wrapper">
@@ -224,14 +226,14 @@
 	
 	<!-- Video One -->
 	<?php
-		$about_video = get_page_section($pdo, 'about', 'video');
-		$video_bg = !empty($about_video['image']) ? 'Admin/' . $about_video['image'] : 'assets/images/background/3.jpg';
+		$about_video = section($pdo, 'about', 'video');
+		$video_bg = media_url($about_video['image'], 'assets/images/background/3.jpg');
 	?>
 	<section class="video-one">
 		<div class="video-one_bg" style="background-image:url(<?php echo htmlspecialchars($video_bg); ?>)"></div>
 		<div class="auto-container">
 			<div class="video-one_content">
-				<a href="https://www.youtube.com/watch?v=YS3PwmOQ1Fc" class="lightbox-video video-one_play"><span class="fa fa-play"><i class="ripple"></i></span></a>
+				<?php if (!empty($about_video['button_link'])): ?><a href="<?php echo htmlspecialchars($about_video['button_link']); ?>" class="lightbox-video video-one_play"><span class="fa fa-play"><i class="ripple"></i></span></a><?php endif; ?>
 				<h2 class="video-one_heading"><?php echo htmlspecialchars(($about_video['heading'] ?? '') ?: 'Take a stroll around surroundings.'); ?></h2>
 			</div>
 		</div>
@@ -244,8 +246,9 @@
 			<div class="inner-container">
 				<!-- Sec Title -->
 				<div class="sec-title">
-					<div class="sec-title_title">Explore Cities</div>
-					<h2 class="sec-title_heading">Client Testimonials</h2>
+					<?php $sec = section($pdo, 'about', 'testimonials'); ?>
+					<div class="sec-title_title"><?php echo htmlspecialchars($sec['subheading']); ?></div>
+					<h2 class="sec-title_heading"><?php echo htmlspecialchars($sec['heading']); ?></h2>
 				</div>
 				<?php
 					$testimonials = $pdo->query('SELECT * FROM testimonials ORDER BY sort_order, id')->fetchAll();

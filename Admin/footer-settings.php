@@ -74,8 +74,20 @@
 								<form method="post">
 									<input type="hidden" name="form_action" value="save_content">
 									<div class="row">
+										<div class="mb-3 col-lg-4">
+											<label class="form-label">Column 1 Heading</label>
+											<input type="text" name="footer_col1_title" class="form-control" placeholder="About Us" value="<?php echo ss($settings, 'footer_col1_title'); ?>">
+										</div>
+										<div class="mb-3 col-lg-4">
+											<label class="form-label">Column 2 Heading <small class="text-muted">(the city list is edited in <a href="footer-menu-edit.php?group=cities">CMS &gt; Menus</a>)</small></label>
+											<input type="text" name="footer_col2_heading" class="form-control" placeholder="Explore" value="<?php echo ss($settings, 'footer_col2_heading'); ?>">
+										</div>
+										<div class="mb-3 col-lg-4">
+											<label class="form-label">Column 3 Heading</label>
+											<input type="text" name="footer_contact_heading" class="form-control" placeholder="Contact Information" value="<?php echo ss($settings, 'footer_contact_heading'); ?>">
+										</div>
 										<div class="mb-3 col-12">
-											<label class="form-label">About Us Text <small class="text-muted">(each line becomes its own paragraph)</small></label>
+											<label class="form-label">Column 1 Text <small class="text-muted">(each line becomes its own paragraph)</small></label>
 											<textarea name="footer_text" class="form-control" rows="6"><?php echo ss($settings, 'footer_text'); ?></textarea>
 										</div>
 										<div class="mb-3 col-12">

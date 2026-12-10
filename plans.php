@@ -1,6 +1,7 @@
 <?php $page_title = "Plans"; $home = false; ?>
 <?php
 require_once __DIR__ . '/Admin/config/db.php';
+require_once __DIR__ . '/parts/sections.php';
 
 $selected_category = $_GET['category'] ?? '';
 $min_beds = isset($_GET['bedrooms']) && $_GET['bedrooms'] !== '' ? (int) $_GET['bedrooms'] : null;
@@ -128,7 +129,7 @@ $has_filters = $selected_category !== '' || $min_beds !== null || $search !== ''
 										<?php if ($prop['featured']): ?><div class="property-block_one-title">Featured</div><?php endif; ?>
 										<a class="property-block_one-heart" href="plan-detail.php?slug=<?php echo urlencode($prop['slug']); ?>"><i class="flaticon-heart"></i></a>
 										<a href="plan-detail.php?slug=<?php echo urlencode($prop['slug']); ?>" class="property-block_one-image-link">
-											<img src="<?php echo htmlspecialchars($prop['cover_image'] ? 'Admin/' . $prop['cover_image'] : 'assets/images/resource/property-1.jpg'); ?>" alt="" />
+											<img src="<?php echo htmlspecialchars(media_url($prop['cover_image'], 'assets/images/resource/property-1.jpg')); ?>" alt="" />
 											<div class="property-block_one-image-content">
 												<h4 class="property-block_one-heading"><?php echo htmlspecialchars($prop['title']); ?></h4>
 												<ul class="property-block_one-info">

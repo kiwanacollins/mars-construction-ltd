@@ -1,5 +1,6 @@
 <?php
 	 require_once __DIR__ . '/config/dz.php';
+	 require_once __DIR__ . '/config/helpers.php';
 
 	 $property = null;
 	 $property_files = [];
@@ -169,7 +170,7 @@
 								<div class="mb-3 col-lg-5">
 									<label class="form-label">Featured Image <small class="text-muted">(main listing/cover photo)</small></label>
 									<?php if ($cover_file): ?>
-										<div class="mb-2"><img src="<?php echo htmlspecialchars('../' . $cover_file['file_path']); ?>" style="max-height:100px; border-radius:8px;"></div>
+										<div class="mb-2"><img src="<?php echo htmlspecialchars(admin_media_url($cover_file['file_path'])); ?>" style="max-height:100px; border-radius:8px;"></div>
 									<?php endif; ?>
 									<input type="file" name="featured_image" class="form-control js-file-preview" data-preview-mode="thumb" accept="image/*">
 									<div class="js-file-preview-output mt-2 d-flex flex-wrap gap-2"></div>
@@ -366,16 +367,23 @@
 
 							<?php if ($property_files): ?>
 								<div class="mb-3">
-									<label class="form-label d-block">Existing Files</label>
+									<label class="form-label d-block">Existing Files <small class="text-muted">(click "Make cover" to use a photo as the plan's main picture)</small></label>
 									<div class="row g-2">
 										<?php foreach ($property_files as $pf): ?>
 											<div class="col-auto text-center">
 												<?php if ($pf['file_type'] === 'image'): ?>
-													<img src="<?php echo htmlspecialchars($pf['file_path']); ?>" style="width:90px;height:70px;object-fit:cover;" class="rounded d-block mb-1">
+													<img src="<?php echo htmlspecialchars(admin_media_url($pf['file_path'])); ?>" style="width:90px;height:70px;object-fit:cover;<?php echo $pf['is_cover'] ? 'outline:3px solid #1c9db2;outline-offset:2px;' : ''; ?>" class="rounded d-block mb-1">
 												<?php else: ?>
 													<div class="border rounded d-flex align-items-center justify-content-center mb-1" style="width:90px;height:70px;"><i class="fas fa-file"></i></div>
 												<?php endif; ?>
 												<small class="d-block text-truncate" style="max-width:90px;"><?php echo htmlspecialchars($pf['original_name']); ?></small>
+												<?php if ($pf['file_type'] === 'image'): ?>
+													<?php if ($pf['is_cover']): ?>
+														<small class="d-block fw-semibold" style="color:#1c9db2;">Cover photo</small>
+													<?php else: ?>
+														<a href="property-file-cover.php?id=<?php echo $pf['id']; ?>&property_id=<?php echo $property['id']; ?>" class="d-block small">Make cover</a>
+													<?php endif; ?>
+												<?php endif; ?>
 												<a href="property-file-delete.php?id=<?php echo $pf['id']; ?>&property_id=<?php echo $property['id']; ?>" class="text-danger" onclick="return confirm('Remove this file?');">Remove</a>
 											</div>
 										<?php endforeach; ?>

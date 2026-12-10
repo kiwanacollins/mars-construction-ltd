@@ -1,5 +1,6 @@
 <?php $page_title = "Faq"; $home = false; ?>
 <?php require_once __DIR__ . '/parts/header.php'; ?>
+<?php require_once __DIR__ . '/parts/sections.php'; ?>
 	<!-- End Main Header -->
 	
 	<!-- Page Title -->
@@ -24,9 +25,10 @@
 					<div class="faq-two_title-outer">
 						<!-- Sec Title -->
 						<div class="sec-title">
-							<div class="sec-title_title">FAQ</div>
-							<h2 class="sec-title_heading">Explore Featured Questions</h2>
-							<div class="sec-title_text">Lorem ipsum dolor sit amet consectetur adipiscing elit Ut et massa mi. Aliquam in hendrerit urna. Pellentesque sit amet sapien fringilla, mattis ligula consectetur, ultrices mauris.</div>
+							<?php $sec = section($pdo, 'faq', 'intro'); ?>
+							<div class="sec-title_title"><?php echo htmlspecialchars($sec['subheading']); ?></div>
+							<h2 class="sec-title_heading"><?php echo htmlspecialchars($sec['heading']); ?></h2>
+							<?php if (trim($sec['body']) !== ''): ?><div class="sec-title_text"><?php echo htmlspecialchars($sec['body']); ?></div><?php endif; ?>
 						</div>
 						<!-- Button Box -->
 						<div class="faq-two_button">

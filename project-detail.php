@@ -1,6 +1,7 @@
 <?php $page_title = "Project Detail"; $home = false; ?>
 <?php
 require_once __DIR__ . '/Admin/config/db.php';
+require_once __DIR__ . '/parts/sections.php';
 
 $project = null;
 if (!empty($_GET['slug'])) {
@@ -15,7 +16,7 @@ if ($project) {
     $fstmt->execute([$project['id']]);
     $project_files = $fstmt->fetchAll();
 }
-$cover_image = $project_files ? 'Admin/' . $project_files[0]['file_path'] : 'assets/images/resource/news-10.jpg';
+$cover_image = $project_files ? media_url($project_files[0]['file_path']) : 'assets/images/resource/news-10.jpg';
 
 $other_projects = $pdo->query(
     'SELECT p.*, (SELECT file_path FROM project_files pf WHERE pf.project_id = p.id ORDER BY pf.is_cover DESC, pf.id ASC LIMIT 1) AS cover_image
@@ -59,7 +60,7 @@ $other_projects = $pdo->query(
 									<div class="row clearfix">
 										<?php foreach (array_slice($project_files, 1) as $pf): ?>
 											<div class="col-lg-4 col-md-6 col-sm-12 mb-3">
-												<img src="<?php echo htmlspecialchars('Admin/' . $pf['file_path']); ?>" alt="" style="width:100%; border-radius:8px;">
+												<img src="<?php echo htmlspecialchars(media_url($pf['file_path'])); ?>" alt="" style="width:100%; border-radius:8px;">
 											</div>
 										<?php endforeach; ?>
 									</div>
@@ -131,7 +132,7 @@ $other_projects = $pdo->query(
 									<h5 class="sidebar-widget_title">Other Projects</h5>
 									<?php foreach ($other_projects as $op): ?>
 										<div class="post">
-											<div class="thumb"><a href="project-detail.php?slug=<?php echo urlencode($op['slug']); ?>"><img src="<?php echo htmlspecialchars($op['cover_image'] ? 'Admin/' . $op['cover_image'] : 'assets/images/resource/post-thumb-4.jpg'); ?>" alt=""></a></div>
+											<div class="thumb"><a href="project-detail.php?slug=<?php echo urlencode($op['slug']); ?>"><img src="<?php echo htmlspecialchars(media_url($op['cover_image'], 'assets/images/resource/post-thumb-4.jpg')); ?>" alt=""></a></div>
 											<h6><a href="project-detail.php?slug=<?php echo urlencode($op['slug']); ?>"><?php echo htmlspecialchars($op['title']); ?></a></h6>
 											<?php if ($op['category']): ?><div class="fs-12"><?php echo htmlspecialchars($op['category']); ?></div><?php endif; ?>
 										</div>

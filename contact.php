@@ -30,7 +30,7 @@ if (isset($_SESSION['form_status'])) {
 					<!-- Sec Title -->
 					<?php
 						require_once __DIR__ . '/parts/sections.php';
-						$contact_intro = get_page_section($pdo, 'contact', 'intro');
+						$contact_intro = section($pdo, 'contact', 'intro');
 					?>
 					<div class="sec-title">
 						<div class="sec-title_title"><?php echo htmlspecialchars(($contact_intro['subheading'] ?? '') ?: 'Contact Us'); ?></div>
@@ -64,7 +64,7 @@ if (isset($_SESSION['form_status'])) {
 				<!-- Column -->
 				<div class="contact-three_form-column col-lg-6 col-md-12 col-sm-12">
 					<div class="contact-three_form-outer">
-						<h3>Get a Free Quote</h3>
+						<h3><?php echo htmlspecialchars(section($pdo, 'contact', 'form')['heading']); ?></h3>
 
 						<?php if ($contact_status === 'success'): ?>
 							<div class="alert alert-success" style="padding:12px 16px;margin-bottom:15px;background:#e6f7ea;color:#1e7e34;border-radius:4px;">Thanks! Your message has been sent — we'll get back to you soon.</div>
@@ -151,8 +151,8 @@ if (isset($_SESSION['form_status'])) {
 
 				<!-- Content Column -->
 				<?php
-					$contact_help = get_page_section($pdo, 'contact', 'help');
-					$contact_help_image = !empty($contact_help['image']) ? 'Admin/' . $contact_help['image'] : 'assets/images/resource/faq.jpg';
+					$contact_help = section($pdo, 'contact', 'help');
+					$contact_help_image = media_url($contact_help['image'], 'assets/images/resource/faq.jpg');
 				?>
 				<div class="faq-one_image-column col-lg-6 col-md-12 col-sm-12">
 					<div class="faq-one_image-outer">

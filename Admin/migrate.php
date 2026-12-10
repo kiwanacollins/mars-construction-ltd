@@ -50,6 +50,18 @@
 
 	 if ($_SERVER['REQUEST_METHOD'] === 'POST' && ($_POST['confirm'] ?? '') === 'yes') {
 
+		 // 0) The "everything editable" upgrade (content lists, category display
+		 //    options, menu/footer sync). Normally already done automatically on the
+		 //    first page view after deploying; running it again changes nothing.
+		 require_once __DIR__ . '/config/cms_upgrade.php';
+		 try {
+			 foreach (cms_upgrade($pdo) as $line) {
+				 $log[] = $line;
+			 }
+		 } catch (PDOException $e) {
+			 $log[] = ["error", "Editable-content upgrade: " . $e->getMessage()];
+		 }
+
 		 // 1) Run the versioned schema files from v9 onward (each uses CREATE TABLE
 		 //    IF NOT EXISTS, so re-running is always safe). v2-v8 predate this
 		 //    round of work and are skipped here since they've long since been

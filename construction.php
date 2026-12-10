@@ -17,9 +17,9 @@
 	<!-- Construction Hero -->
 	<?php
 		require_once __DIR__ . '/parts/sections.php';
-		$con_intro = get_page_section($pdo, 'construction', 'intro');
-		$con_image = !empty($con_intro['image']) ? 'Admin/' . $con_intro['image'] : 'assets/images/resource/story-1.jpg';
-		$con_image2 = !empty($con_intro['image2']) ? 'Admin/' . $con_intro['image2'] : 'assets/images/resource/services-2.jpg';
+		$con_intro = section($pdo, 'construction', 'intro');
+		$con_image = media_url($con_intro['image'], 'assets/images/resource/story-1.jpg');
+		$con_image2 = media_url($con_intro['image2'], 'assets/images/resource/services-2.jpg');
 	?>
 	<section class="story-three construction-hero">
 		<div class="auto-container">
@@ -97,8 +97,9 @@
 						<div class="service-detail_inner">
 							<div class="service-detail_content">
 								<div class="sec-title centered">
-									<div class="sec-title_title">Our Capabilities</div>
-									<h4 class="service-detail_subheading">What We Handle</h4>
+									<?php $sec = section($pdo, 'construction', 'handles'); ?>
+									<div class="sec-title_title"><?php echo htmlspecialchars($sec['subheading']); ?></div>
+									<h4 class="service-detail_subheading"><?php echo htmlspecialchars($sec['heading']); ?></h4>
 								</div>
 								<?php $construction_handles = $pdo->query('SELECT * FROM construction_handles ORDER BY sort_order, id')->fetchAll(); ?>
 								<?php if ($construction_handles): ?>
@@ -108,7 +109,7 @@
 											<div class="swiper-slide">
 												<div class="plan-category-card">
 													<div class="plan-category-card_image">
-														<img src="<?php echo htmlspecialchars($h['image'] ? 'Admin/' . $h['image'] : 'assets/images/resource/services-1.jpg'); ?>" alt="">
+														<img src="<?php echo htmlspecialchars(media_url($h['image'], 'assets/images/resource/services-1.jpg')); ?>" alt="">
 													</div>
 													<div class="plan-category-card_name"><?php echo htmlspecialchars($h['title']); ?></div>
 												</div>
@@ -119,8 +120,9 @@
 								</div>
 								<?php endif; ?>
 								<div class="sec-title centered">
-									<div class="sec-title_title">By The Numbers</div>
-									<h4 class="service-detail_subheading">Project Track Record</h4>
+									<?php $sec = section($pdo, 'construction', 'stats'); ?>
+									<div class="sec-title_title"><?php echo htmlspecialchars($sec['subheading']); ?></div>
+									<h4 class="service-detail_subheading"><?php echo htmlspecialchars($sec['heading']); ?></h4>
 								</div>
 								<?php $construction_stats = $pdo->query('SELECT * FROM construction_stats ORDER BY sort_order, id')->fetchAll(); ?>
 								<?php if ($construction_stats): ?>
@@ -169,8 +171,9 @@
 								<?php $projects = $pdo->query('SELECT p.*, (SELECT file_path FROM project_files pf WHERE pf.project_id = p.id ORDER BY pf.is_cover DESC, pf.id ASC LIMIT 1) AS cover_image FROM projects p ORDER BY p.featured DESC, p.created_at DESC LIMIT 9')->fetchAll(); ?>
 								<?php if ($projects): ?>
 								<div class="sec-title centered">
-									<div class="sec-title_title">Our Portfolio</div>
-									<h4 class="service-detail_subheading">Projects We've Handled</h4>
+									<?php $sec = section($pdo, 'construction', 'projects'); ?>
+									<div class="sec-title_title"><?php echo htmlspecialchars($sec['subheading']); ?></div>
+									<h4 class="service-detail_subheading"><?php echo htmlspecialchars($sec['heading']); ?></h4>
 								</div>
 								<div class="construction-projects_slider swiper-container">
 									<div class="swiper-wrapper">
@@ -178,7 +181,7 @@
 											<div class="swiper-slide">
 												<a href="project-detail.php?slug=<?php echo urlencode($proj['slug']); ?>" class="construction-project-card">
 													<div class="construction-project-card_image">
-														<img src="<?php echo htmlspecialchars($proj['cover_image'] ? 'Admin/' . $proj['cover_image'] : 'assets/images/resource/property-1.jpg'); ?>" alt="">
+														<img src="<?php echo htmlspecialchars(media_url($proj['cover_image'], 'assets/images/resource/property-1.jpg')); ?>" alt="">
 														<div class="construction-project-card_overlay"></div>
 														<?php if ($proj['category']): ?><span class="construction-project-card_badge"><?php echo htmlspecialchars($proj['category']); ?></span><?php endif; ?>
 													</div>
@@ -220,8 +223,9 @@
 								<?php endif; ?>
 
 								<div class="sec-title centered">
-									<div class="sec-title_title">FAQ</div>
-									<h4 class="service-detail_subheading">Common Questions</h4>
+									<?php $sec = section($pdo, 'construction', 'faqs'); ?>
+									<div class="sec-title_title"><?php echo htmlspecialchars($sec['subheading']); ?></div>
+									<h4 class="service-detail_subheading"><?php echo htmlspecialchars($sec['heading']); ?></h4>
 								</div>
 								<?php $construction_faqs = $pdo->query('SELECT * FROM construction_faqs ORDER BY sort_order, id')->fetchAll(); ?>
 								<?php if ($construction_faqs): ?>

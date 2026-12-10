@@ -84,29 +84,49 @@
 							<tbody>
 								<?php foreach ($registry[$selected_page]['sections'] as $section_key => $section_def): ?>
 									<?php
-										$edit_url = $section_def['edit_url'] ?? ('section-edit.php?page=' . urlencode($selected_page) . '&key=' . urlencode($section_key));
+										$has_fields = !empty($section_def['fields']);
+										$text_url = 'section-edit.php?page=' . urlencode($selected_page) . '&key=' . urlencode($section_key);
+										$items_url = !empty($section_def['items']) ? 'content-items.php?page=' . urlencode($selected_page) . '&group=' . urlencode($section_key) : null;
+										$list_url = $items_url ?: ($section_def['edit_url'] ?? null);
+										$list_label = !empty($section_def['items']) ? 'Manage ' . strtolower($section_def['items']['label']) : ($section_def['edit_url_label'] ?? 'Manage list');
+										$primary_url = $has_fields ? $text_url : $list_url;
 										$row = $page_sections[$section_key] ?? null;
-										$is_custom = $row && !empty($row['heading']);
+										$defaults = $section_def['defaults'] ?? [];
+										$is_custom = false;
+										if ($row) {
+											foreach ($section_def['fields'] ?? [] as $f) {
+												if (trim((string) ($row[$f] ?? '')) !== '' && ($row[$f] ?? '') !== ($defaults[$f] ?? null)) {
+													$is_custom = true;
+													break;
+												}
+											}
+										}
+										$shown_heading = ($row['heading'] ?? '') ?: ($defaults['heading'] ?? ($defaults['subheading'] ?? ''));
 									?>
 									<tr>
-										<td><a href="<?php echo htmlspecialchars($edit_url); ?>" class="clean-list-title"><?php echo htmlspecialchars($section_def['label']); ?></a></td>
+										<td><a href="<?php echo htmlspecialchars($primary_url); ?>" class="clean-list-title"><?php echo htmlspecialchars($section_def['label']); ?></a></td>
 										<td>
-											<?php if (isset($section_def['fields'])): ?>
-												<?php echo $is_custom ? htmlspecialchars($row['heading']) : '<span class="text-muted">Using default page content</span>'; ?>
+											<?php if ($has_fields): ?>
+												<?php echo $shown_heading !== '' ? htmlspecialchars(mb_strimwidth($shown_heading, 0, 70, '...')) : '<span class="text-muted">&mdash;</span>'; ?>
 											<?php else: ?>
-												<span class="text-muted">Managed separately &mdash; click to open</span>
+												<span class="text-muted">Managed as a list &mdash; click to open</span>
 											<?php endif; ?>
 										</td>
 										<td>
-											<?php if (isset($section_def['fields'])): ?>
-												<span class="clean-list-pill <?php echo $is_custom ? 'is-featured' : 'is-standard'; ?>"><?php echo $is_custom ? 'Customized' : 'Default'; ?></span>
+											<?php if ($has_fields): ?>
+												<span class="clean-list-pill <?php echo $is_custom ? 'is-featured' : 'is-standard'; ?>"><?php echo $is_custom ? 'Customized' : 'Original text'; ?></span>
 											<?php else: ?>
 												<span class="clean-list-pill is-standard">List</span>
 											<?php endif; ?>
 										</td>
 										<td>
 											<div class="clean-list-actions">
-												<a href="<?php echo htmlspecialchars($edit_url); ?>" class="edit-btn" title="Edit"><i class="fa fa-pen"></i></a>
+												<?php if ($has_fields): ?>
+													<a href="<?php echo htmlspecialchars($text_url); ?>" class="edit-btn" title="Edit text and photos"><i class="fa fa-pen"></i></a>
+												<?php endif; ?>
+												<?php if ($list_url): ?>
+													<a href="<?php echo htmlspecialchars($list_url); ?>" class="btn btn-sm btn-outline-primary text-nowrap ms-1" title="<?php echo htmlspecialchars($list_label); ?>"><i class="fa fa-list me-1"></i><?php echo htmlspecialchars($list_label); ?></a>
+												<?php endif; ?>
 											</div>
 										</td>
 									</tr>

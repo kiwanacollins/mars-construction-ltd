@@ -17,9 +17,9 @@
 	<!-- Property Management Hero -->
 	<?php
 		require_once __DIR__ . '/parts/sections.php';
-		$pm_intro = get_page_section($pdo, 'property-management', 'intro');
-		$pm_image = !empty($pm_intro['image']) ? 'Admin/' . $pm_intro['image'] : 'assets/images/resource/property-1.jpg';
-		$pm_image2 = !empty($pm_intro['image2']) ? 'Admin/' . $pm_intro['image2'] : 'assets/images/resource/property-2.jpg';
+		$pm_intro = section($pdo, 'property-management', 'intro');
+		$pm_image = media_url($pm_intro['image'], 'assets/images/resource/property-1.jpg');
+		$pm_image2 = media_url($pm_intro['image2'], 'assets/images/resource/property-2.jpg');
 	?>
 	<section class="story-three construction-hero pm-hero">
 		<div class="auto-container">
@@ -97,8 +97,9 @@
 						<div class="service-detail_inner">
 							<div class="service-detail_content">
 								<div class="sec-title centered">
-									<div class="sec-title_title">Our Capabilities</div>
-									<h4 class="service-detail_subheading">What We Handle</h4>
+									<?php $sec = section($pdo, 'property-management', 'handles'); ?>
+									<div class="sec-title_title"><?php echo htmlspecialchars($sec['subheading']); ?></div>
+									<h4 class="service-detail_subheading"><?php echo htmlspecialchars($sec['heading']); ?></h4>
 								</div>
 								<?php $pm_handles = $pdo->query('SELECT * FROM pm_handles ORDER BY sort_order, id')->fetchAll(); ?>
 								<?php if ($pm_handles): ?>
@@ -109,7 +110,7 @@
 												<div class="swiper-slide">
 													<div class="plan-category-card">
 														<div class="plan-category-card_image">
-															<img src="<?php echo htmlspecialchars($h['image'] ? 'Admin/' . $h['image'] : 'assets/images/resource/services.jpg'); ?>" alt="">
+															<img src="<?php echo htmlspecialchars(media_url($h['image'], 'assets/images/resource/services.jpg')); ?>" alt="">
 														</div>
 														<div class="plan-category-card_name"><?php echo htmlspecialchars($h['title']); ?></div>
 													</div>
@@ -122,8 +123,9 @@
 								<?php endif; ?>
 
 								<div class="sec-title centered">
-									<div class="sec-title_title">By The Numbers</div>
-									<h4 class="service-detail_subheading">Why Owners Choose Us</h4>
+									<?php $sec = section($pdo, 'property-management', 'stats'); ?>
+									<div class="sec-title_title"><?php echo htmlspecialchars($sec['subheading']); ?></div>
+									<h4 class="service-detail_subheading"><?php echo htmlspecialchars($sec['heading']); ?></h4>
 								</div>
 								<?php $pm_stats = $pdo->query('SELECT * FROM pm_stats ORDER BY sort_order, id')->fetchAll(); ?>
 								<?php if ($pm_stats): ?>
@@ -172,8 +174,9 @@
 
 
 								<div class="sec-title centered">
-									<div class="sec-title_title">FAQ</div>
-									<h4 class="service-detail_subheading">Common Questions</h4>
+									<?php $sec = section($pdo, 'property-management', 'faqs'); ?>
+									<div class="sec-title_title"><?php echo htmlspecialchars($sec['subheading']); ?></div>
+									<h4 class="service-detail_subheading"><?php echo htmlspecialchars($sec['heading']); ?></h4>
 								</div>
 								<?php $pm_faqs = $pdo->query('SELECT * FROM pm_faqs ORDER BY sort_order, id')->fetchAll(); ?>
 								<?php if ($pm_faqs): ?>
@@ -194,8 +197,9 @@
 								<?php endif; ?>
 
 								<div class="sec-title centered">
-									<div class="sec-title_title">Get In Touch</div>
-									<h4 class="service-detail_subheading">Inquire About Property Management</h4>
+									<?php $sec = section($pdo, 'property-management', 'inquiry'); ?>
+									<div class="sec-title_title"><?php echo htmlspecialchars($sec['subheading']); ?></div>
+									<h4 class="service-detail_subheading"><?php echo htmlspecialchars($sec['heading']); ?></h4>
 								</div>
 								<div class="message-form pm-inquiry_form">
 									<form method="post" action="send-message.php">
@@ -213,7 +217,7 @@
 												<input type="tel" name="phone" value="" placeholder="Phone Number*" required>
 											</div>
 											<div class="form-group col-12">
-												<textarea class="" name="message" placeholder="Tell us about your property - address, type, and what you need help with." required></textarea>
+												<textarea class="" name="message" placeholder="<?php echo htmlspecialchars(section($pdo, 'property-management', 'inquiry')['body']); ?>" required></textarea>
 											</div>
 											<div class="form-group col-12">
 												<button type="submit" class="template-btn btn-style-one">

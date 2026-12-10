@@ -1,6 +1,7 @@
 <?php $page_title = "Checkout"; $home = false; ?>
 <?php
 require_once __DIR__ . '/Admin/config/db.php';
+require_once __DIR__ . '/parts/sections.php';
 require_once __DIR__ . '/parts/cart.php';
 
 $cart_items = cart_lines($pdo);
@@ -10,7 +11,7 @@ foreach ($cart_items as $ci) {
 }
 
 function checkout_image_src($path) {
-    return $path ? 'Admin/' . $path : 'assets/images/resource/post-thumb-1.jpg';
+    return media_url($path, 'assets/images/resource/post-thumb-1.jpg');
 }
 
 $order_status = $_SESSION['order_status'] ?? null;

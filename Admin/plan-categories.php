@@ -2,27 +2,46 @@
 	 require_once __DIR__ . '/config/dz.php';
 	 require_once __DIR__ . '/config/helpers.php';
 
+	 // Columns added by config/cms_upgrade.php (runs automatically after deploying).
+	 $display_options = true;
+	 try {
+		 $pdo->query('SELECT show_on_home, show_in_nav, home_tagline FROM plan_categories LIMIT 1');
+	 } catch (PDOException $e) {
+		 $display_options = false;
+	 }
+
 	 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 		 $name = trim($_POST['name'] ?? '');
 		 $id = !empty($_POST['id']) ? (int) $_POST['id'] : null;
+		 $tagline = trim($_POST['home_tagline'] ?? '');
+		 $show_on_home = !empty($_POST['show_on_home']) ? 1 : 0;
+		 $show_in_nav = !empty($_POST['show_in_nav']) ? 1 : 0;
+		 $sort_order = (int) ($_POST['sort_order'] ?? 0);
 		 if ($name !== '') {
-			 $image = save_single_upload('image', 'categories', ['jpg', 'jpeg', 'png', 'webp']);
 			 if ($id) {
+				 $old = $pdo->prepare('SELECT name FROM plan_categories WHERE id = ?');
+				 $old->execute([$id]);
+				 $old_name = $old->fetchColumn();
 				 $slug = unique_slug($pdo, 'plan_categories', $name, $id);
-				 if ($image) {
-					 $stmt = $pdo->prepare('UPDATE plan_categories SET name = ?, slug = ?, image = ? WHERE id = ?');
-					 $stmt->execute([$name, $slug, $image, $id]);
-				 } else {
-					 $stmt = $pdo->prepare('UPDATE plan_categories SET name = ?, slug = ? WHERE id = ?');
-					 $stmt->execute([$name, $slug, $id]);
+				 $pdo->beginTransaction();
+				 $pdo->prepare('UPDATE plan_categories SET name = ?, slug = ?, sort_order = ? WHERE id = ?')->execute([$name, $slug, $sort_order, $id]);
+				 if ($display_options) {
+					 $pdo->prepare('UPDATE plan_categories SET home_tagline = ?, show_on_home = ?, show_in_nav = ? WHERE id = ?')->execute([$tagline !== '' ? $tagline : null, $show_on_home, $show_in_nav, $id]);
 				 }
-				 $_SESSION['form_status_message'] = ['type' => 'success', 'text' => 'Category updated.'];
+				 // Plans store the category by name, so a rename has to carry them along.
+				 if ($old_name !== false && $old_name !== $name) {
+					 $pdo->prepare('UPDATE properties SET category = ? WHERE category = ?')->execute([$name, $old_name]);
+				 }
+				 $pdo->commit();
+				 $_SESSION['form_status_message'] = ['type' => 'success', 'text' => 'Category "' . $name . '" saved.'];
 			 } else {
 				 $slug = unique_slug($pdo, 'plan_categories', $name);
 				 $max = (int) $pdo->query('SELECT COALESCE(MAX(sort_order), 0) m FROM plan_categories')->fetch()['m'];
-				 $stmt = $pdo->prepare('INSERT INTO plan_categories (name, slug, sort_order, image) VALUES (?, ?, ?, ?)');
-				 $stmt->execute([$name, $slug, $max + 1, $image]);
-				 $_SESSION['form_status_message'] = ['type' => 'success', 'text' => 'Category added.'];
+				 $pdo->prepare('INSERT INTO plan_categories (name, slug, sort_order) VALUES (?, ?, ?)')->execute([$name, $slug, $max + 1]);
+				 if ($display_options) {
+					 $pdo->prepare('UPDATE plan_categories SET home_tagline = ?, show_on_home = ?, show_in_nav = ? WHERE id = ?')->execute([$tagline !== '' ? $tagline : null, $show_on_home, $show_in_nav, (int) $pdo->lastInsertId()]);
+				 }
+				 $_SESSION['form_status_message'] = ['type' => 'success', 'text' => 'Category "' . $name . '" added. Assign plans to it from Plans > Add/Edit Plan.'];
 			 }
 		 }
 		 header('Location: plan-categories.php');
@@ -88,15 +107,29 @@
 					<a href="javascript:void(0)" id="toggle-add-category" class="clean-list-btn-add"><i class="fa fa-plus"></i>Add Category</a>
 				</div>
 
+				<?php if (!$display_options): ?>
+					<div class="alert alert-warning">The homepage and navbar options need a database update. Open <a href="migrate.php">Settings &gt; Database Migration</a> and click Run Migration Now.</div>
+				<?php endif; ?>
+
+				<p class="text-muted mb-3">Each category ticked <strong>On homepage</strong> gets its own row of plans on the homepage (up to 8, newest and featured first), in the order below, with its homepage label shown above the name. Ticked <strong>In navbar</strong> puts it in the blue menu bar after House Plans. Renaming a category moves its plans with it.</p>
+
 				<div class="clean-list-card mb-3" id="add-category-panel" style="display:none; padding:20px;">
-					<form method="post" enctype="multipart/form-data" class="d-flex align-items-end gap-2 flex-wrap">
+					<form method="post" class="d-flex align-items-end gap-3 flex-wrap">
 						<div>
 							<label class="form-label">Category Name</label>
-							<input type="text" name="name" class="form-control" placeholder="e.g. Villas" required>
+							<input type="text" name="name" class="form-control" placeholder="e.g. Bungalows" required>
 						</div>
 						<div>
-							<label class="form-label">Photo <small class="text-muted">(shown on homepage)</small></label>
-							<input type="file" name="image" class="form-control" accept="image/*">
+							<label class="form-label">Homepage label <small class="text-muted">(small text above the name)</small></label>
+							<input type="text" name="home_tagline" class="form-control" placeholder="e.g. New Collection">
+						</div>
+						<div class="form-check mb-2">
+							<input type="checkbox" name="show_on_home" value="1" class="form-check-input" id="new-home" checked>
+							<label class="form-check-label" for="new-home">On homepage</label>
+						</div>
+						<div class="form-check mb-2">
+							<input type="checkbox" name="show_in_nav" value="1" class="form-check-input" id="new-nav" checked>
+							<label class="form-check-label" for="new-nav">In navbar</label>
 						</div>
 						<button type="submit" class="btn btn-primary">Add Category</button>
 					</form>
@@ -110,34 +143,29 @@
 							<table class="clean-list-table">
 								<thead>
 									<tr>
-										<th>Photo</th>
+										<th>Order</th>
 										<th>Name</th>
+										<th>Homepage label</th>
+										<th>On homepage</th>
+										<th>In navbar</th>
 										<th>Plans</th>
 										<th>Actions</th>
 									</tr>
 								</thead>
 								<tbody>
-									<?php foreach ($categories as $c): ?>
+									<?php foreach ($categories as $c): $form_id = 'cat-' . (int) $c['id']; ?>
 										<tr>
+											<td><input type="number" name="sort_order" form="<?php echo $form_id; ?>" class="form-control form-control-sm" value="<?php echo (int) $c['sort_order']; ?>" style="width:70px;" title="Lower numbers come first"></td>
+											<td><input type="text" name="name" form="<?php echo $form_id; ?>" class="form-control form-control-sm" value="<?php echo htmlspecialchars($c['name']); ?>" style="min-width:160px;" required></td>
+											<td><input type="text" name="home_tagline" form="<?php echo $form_id; ?>" class="form-control form-control-sm" value="<?php echo htmlspecialchars($c['home_tagline'] ?? ''); ?>" style="min-width:150px;" placeholder="optional"<?php echo $display_options ? '' : ' disabled'; ?>></td>
+											<td class="text-center"><input type="checkbox" name="show_on_home" value="1" form="<?php echo $form_id; ?>" class="form-check-input" <?php echo !empty($c['show_on_home']) ? 'checked' : ''; ?><?php echo $display_options ? '' : ' disabled'; ?>></td>
+											<td class="text-center"><input type="checkbox" name="show_in_nav" value="1" form="<?php echo $form_id; ?>" class="form-check-input" <?php echo !empty($c['show_in_nav']) ? 'checked' : ''; ?><?php echo $display_options ? '' : ' disabled'; ?>></td>
+											<td><a href="property-list.php?category=<?php echo urlencode($c['name']); ?>"><?php echo (int) $c['plan_count']; ?></a></td>
 											<td>
-												<?php if ($c['image']): ?>
-													<img src="<?php echo htmlspecialchars($c['image']); ?>" class="clean-list-thumb">
-												<?php else: ?>
-													<div class="clean-list-thumb d-flex align-items-center justify-content-center text-muted"><i class="fa fa-image"></i></div>
-												<?php endif; ?>
-											</td>
-											<td>
-												<form method="post" enctype="multipart/form-data" class="d-flex align-items-center gap-2">
-													<input type="hidden" name="id" value="<?php echo $c['id']; ?>">
-													<input type="text" name="name" class="form-control form-control-sm" value="<?php echo htmlspecialchars($c['name']); ?>" style="max-width:180px;">
-													<input type="file" name="image" class="form-control form-control-sm" accept="image/*" title="Replace photo" style="max-width:180px;">
-													<button type="submit" class="btn btn-sm btn-primary text-nowrap">Save</button>
-												</form>
-											</td>
-											<td><?php echo (int) $c['plan_count']; ?></td>
-											<td>
+												<form method="post" id="<?php echo $form_id; ?>" class="d-inline"><input type="hidden" name="id" value="<?php echo (int) $c['id']; ?>"></form>
 												<div class="clean-list-actions">
-													<a href="plan-categories.php?delete=<?php echo $c['id']; ?>" class="delete-btn" title="Delete" onclick="return confirm('Delete this category? Plans using it will keep the old category text.');"><i class="fa fa-trash"></i></a>
+													<button type="submit" form="<?php echo $form_id; ?>" class="btn btn-sm btn-primary text-nowrap">Save</button>
+													<a href="plan-categories.php?delete=<?php echo (int) $c['id']; ?>" class="delete-btn" title="Delete" onclick="return confirm('<?php echo (int) $c['plan_count'] > 0 ? 'This category still has ' . (int) $c['plan_count'] . ' plan(s). They will keep the category name but disappear from the homepage and navbar. ' : ''; ?>Delete this category?');"><i class="fa fa-trash"></i></a>
 												</div>
 											</td>
 										</tr>
