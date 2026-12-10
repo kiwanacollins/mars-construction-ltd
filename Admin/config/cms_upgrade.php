@@ -15,7 +15,9 @@
 //  3. Brings the editable menus and footer text in line with the approved design,
 //     which used to be typed straight into the page templates.
 
-const CMS_UPGRADE_VERSION = '1';
+// Bump this when adding a step below; db.php re-runs the upgrade when the stored
+// version differs. Steps must stay safe to repeat.
+const CMS_UPGRADE_VERSION = '2';
 
 function cms_table_exists(PDO $pdo, $table) {
     $stmt = $pdo->prepare('SELECT COUNT(*) FROM information_schema.TABLES WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = ?');
@@ -82,6 +84,13 @@ function cms_upgrade(PDO $pdo) {
         $log[] = ['added', 'plan_categories.show_in_nav added (Modern Villas kept out of the navbar).'];
     }
 
+    // The menu editor (menu-item-save.php) writes an icon column that older databases lack,
+    // which made saving a menu item fail.
+    if (!cms_col_exists($pdo, 'menu_items', 'icon')) {
+        $pdo->exec("ALTER TABLE menu_items ADD COLUMN icon VARCHAR(100) DEFAULT NULL");
+        $log[] = ['added', 'menu_items.icon added.'];
+    }
+
     // 3. One-time content sync, so the editable menus and footer match what the site shows now.
     if (cms_setting($pdo, 'cms_upgrade') === null) {
         if ((int) $pdo->query('SELECT COUNT(*) FROM content_items')->fetchColumn() === 0) {
@@ -136,11 +145,12 @@ function cms_upgrade(PDO $pdo) {
             }
         }
 
-        cms_set_setting($pdo, 'cms_upgrade', CMS_UPGRADE_VERSION);
         $log[] = ['ran', 'Main menu, footer cities and footer headings brought in line with the current design.'];
     } else {
         $log[] = ['ok', 'Menu and footer content already synced.'];
     }
+
+    cms_set_setting($pdo, 'cms_upgrade', CMS_UPGRADE_VERSION);
 
     return $log;
 }

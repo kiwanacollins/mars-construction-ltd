@@ -18,16 +18,16 @@ try {
     die('Database connection failed: ' . $e->getMessage());
 }
 
-// First request after deploying: add the new admin-editable fields to the database
-// (config/cms_upgrade.php explains exactly what it changes). Runs once, then this is
-// a single cheap lookup. Admin > Settings > Database Migration runs the same upgrade.
+// First request after deploying: bring the database up to date for the admin-editable
+// content (config/cms_upgrade.php explains exactly what it changes). Runs once per
+// upgrade version, then this is a single cheap lookup. Admin > Settings > Database
+// Migration runs the same upgrade.
+require_once __DIR__ . '/cms_upgrade.php';
 try {
     $cms_upgrade_done = $pdo->query("SELECT `value` FROM site_settings WHERE `key` = 'cms_upgrade'")->fetchColumn();
-    if ($cms_upgrade_done === false) {
-        require_once __DIR__ . '/cms_upgrade.php';
+    if ($cms_upgrade_done !== CMS_UPGRADE_VERSION) {
         cms_upgrade($pdo);
     }
 } catch (PDOException $e) {
     error_log('cms_upgrade: ' . $e->getMessage());
 }
-
