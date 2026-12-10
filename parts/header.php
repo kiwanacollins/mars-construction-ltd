@@ -134,25 +134,7 @@ $page_title_bg = $pbstmt->fetchColumn();
 
 						<!-- Nav Outer -->
 						<div class="nav-outer d-flex align-items-center flex-wrap">
-							<!-- Main Menu -->
-							<nav class="main-menu navbar-expand-md">
-								<div class="navbar-header">
-									<!-- Toggle Button -->
-									<button class="navbar-toggler" type="button" data-toggle="collapse" data-target="#navbarSupportedContent" aria-controls="navbarSupportedContent" aria-expanded="false" aria-label="Toggle navigation">
-										<span class="icon-bar"></span>
-										<span class="icon-bar"></span>
-										<span class="icon-bar"></span>
-									</button>
-								</div>
-
-								<div class="navbar-collapse collapse clearfix" id="navbarSupportedContent">
-									<ul class="navigation clearfix header-quicklinks">
-										<li><a href="plans.php">House Plans</a></li>
-										<li><a href="construction.php">General Construction</a></li>
-										<li><a href="property-management.php">Property Management</a></li>
-									</ul>
-								</div>
-							</nav>
+							<a href="index.php" class="header-brandname">Mars <span>Construction</span></a>
 						</div>
 						<!-- End Nav Outer -->
 
@@ -202,7 +184,16 @@ $page_title_bg = $pbstmt->fetchColumn();
 
 			<nav class="menu-box">
 				<div class="nav-logo"><a href="index.php"><img src="assets/images/Mars-Logo.svg" alt="" title=""></a></div>
-				<div class="menu-outer"><!--Here Menu Will Come Automatically Via Javascript / Same Menu as in Header--></div>
+				<div class="menu-outer">
+					<div class="navbar-collapse collapse clearfix">
+						<ul class="navigation clearfix">
+							<li><a href="index.php">Home</a></li>
+							<li><a href="plans.php">House Plans</a></li>
+							<li><a href="construction.php">General Construction</a></li>
+							<li><a href="property-management.php">Property Management</a></li>
+						</ul>
+					</div>
+				</div>
 			</nav>
 		</div>
 		<!-- End Mobile Menu -->
