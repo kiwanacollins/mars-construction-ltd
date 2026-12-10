@@ -2452,3 +2452,148 @@ h1, h2, h3, h4, h5, h6 {
 .banner-two .banner-two_text {
 	margin-left: 0;
 }
+
+/* Footer: light teal (the logo's blue, very light) instead of the dark panel, compact,
+   logo top-left, then About Us / Explore / Contact Information stacked full width. */
+.main-footer {
+	padding-bottom: 0;
+	margin-bottom: 0;
+	background-color: #eaf6f8;
+}
+
+.main-footer:before {
+	display: none;
+}
+
+.main-footer .widgets-section {
+	padding: 32px 0 6px;
+}
+
+.main-footer .footer-logo {
+	margin-bottom: 16px;
+	text-align: left;
+}
+
+.main-footer .footer-logo img {
+	max-height: 48px;
+	width: auto;
+	mix-blend-mode: multiply; /* the logo file has a white background; let the teal show through */
+}
+
+.footer-block {
+	padding: 16px 0;
+	border-top: 1px solid rgba(28, 157, 178, 0.18);
+}
+
+.main-footer .footer-title {
+	margin: 0 0 8px;
+	font-size: 18px;
+	color: var(--main-color);
+}
+
+.main-footer .footer-text {
+	max-width: none;
+	margin: 0 0 4px;
+	font-size: 16px;
+	line-height: 1.7;
+	opacity: 1;
+	color: rgba(var(--color-two-rgb), 0.85);
+}
+
+.main-footer .footer-text:last-child {
+	margin-bottom: 0;
+}
+
+.footer-cities,
+.footer-contacts {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	margin: 0;
+	padding: 0;
+	list-style: none;
+	color: rgba(var(--color-two-rgb), 0.85);
+}
+
+.footer-cities li {
+	font-size: 16px;
+	font-weight: 500;
+}
+
+/* dot after each city (not before), so wrapped lines start with a name */
+.footer-cities li:not(:last-child)::after {
+	content: '\2022';
+	margin: 0 12px;
+	color: var(--secondary-color);
+}
+
+.footer-contacts {
+	gap: 10px 28px;
+}
+
+.footer-contacts li {
+	display: flex;
+	align-items: center;
+	gap: 10px;
+	font-size: 16px;
+}
+
+.footer-contacts li i {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	flex-shrink: 0;
+	width: 32px;
+	height: 32px;
+	border-radius: 50%;
+	font-size: 14px;
+	color: var(--white-color);
+	background-color: var(--main-color);
+}
+
+.footer-contacts li a {
+	color: var(--color-two);
+	font-weight: 600;
+	transition: opacity 300ms ease;
+}
+
+.footer-contacts li a:hover {
+	color: var(--secondary-color);
+}
+
+.footer-contacts li a:active {
+	opacity: 0.7;
+}
+
+/* Bottom bar: a slightly deeper teal tint, full width */
+.main-footer .footer-bottom {
+	padding: 14px 0;
+	background-color: #d3edf1;
+}
+
+.main-footer .footer-bottom:before {
+	display: none;
+}
+
+.main-footer .footer-bottom .copyright,
+.main-footer .footer-bottom_nav li a {
+	color: rgba(var(--color-two-rgb), 0.8);
+}
+
+.main-footer .footer-bottom .copyright a,
+.main-footer .footer-bottom_nav li a:hover {
+	color: var(--secondary-color);
+}
+
+.main-footer .footer-bottom_nav li {
+	border-right-color: rgba(var(--color-two-rgb), 0.2);
+}
+
+.main-footer .footer_socials a {
+	color: var(--main-color);
+	border-color: rgba(28, 157, 178, 0.35);
+}
+
+.main-footer .footer_socials a:hover {
+	color: var(--white-color);
+}

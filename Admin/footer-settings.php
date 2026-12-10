@@ -75,24 +75,28 @@
 									<input type="hidden" name="form_action" value="save_content">
 									<div class="row">
 										<div class="mb-3 col-12">
-											<label class="form-label">Footer About Heading</label>
-											<input type="text" name="footer_col1_title" class="form-control" placeholder="Mars Construction LTD" value="<?php echo ss($settings, 'footer_col1_title'); ?>">
+											<label class="form-label">About Us Text <small class="text-muted">(each line becomes its own paragraph)</small></label>
+											<textarea name="footer_text" class="form-control" rows="6"><?php echo ss($settings, 'footer_text'); ?></textarea>
 										</div>
 										<div class="mb-3 col-12">
-											<label class="form-label">Footer About Text</label>
-											<textarea name="footer_text" class="form-control" rows="3"><?php echo ss($settings, 'footer_text'); ?></textarea>
-										</div>
-										<div class="mb-3 col-lg-6">
 											<label class="form-label">Address</label>
 											<input type="text" name="footer_address" class="form-control" value="<?php echo ss($settings, 'footer_address'); ?>">
 										</div>
 										<div class="mb-3 col-lg-3">
-											<label class="form-label">Phone</label>
+											<label class="form-label">Phone 1</label>
 											<input type="text" name="footer_phone" class="form-control" value="<?php echo ss($settings, 'footer_phone'); ?>">
 										</div>
 										<div class="mb-3 col-lg-3">
-											<label class="form-label">Email</label>
+											<label class="form-label">Phone 2</label>
+											<input type="text" name="footer_phone2" class="form-control" value="<?php echo ss($settings, 'footer_phone2'); ?>">
+										</div>
+										<div class="mb-3 col-lg-3">
+											<label class="form-label">Email 1</label>
 											<input type="text" name="footer_email" class="form-control" value="<?php echo ss($settings, 'footer_email'); ?>">
+										</div>
+										<div class="mb-3 col-lg-3">
+											<label class="form-label">Email 2</label>
+											<input type="text" name="footer_email2" class="form-control" value="<?php echo ss($settings, 'footer_email2'); ?>">
 										</div>
 										<div class="mb-3 col-lg-3">
 											<label class="form-label">Facebook URL</label>

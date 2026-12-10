@@ -1,65 +1,50 @@
 	<footer class="main-footer">
-		<div class="main-footer_pattern" style="background-image: url(assets/images/background/footer-1.png)"></div>
-		<!-- Widgets Section -->
+		<?php
+			$footer_paragraphs = array_filter(array_map('trim', preg_split('/\R+/', $site_settings['footer_text'] ?? '')));
+			// Capital cities across Africa where Mars Construction designs and builds
+			$footer_cities = ['Kampala', 'Nairobi', 'Dodoma', 'Kigali', 'Juba', 'Addis Ababa', 'Kinshasa', 'Lusaka', 'Abuja', 'Accra', 'Pretoria', 'Cairo'];
+			$footer_phones = array_filter([$site_settings['footer_phone'] ?? '', $site_settings['footer_phone2'] ?? '']);
+			$footer_emails = array_filter([$site_settings['footer_email'] ?? '', $site_settings['footer_email2'] ?? '']);
+		?>
 		<div class="widgets-section">
 			<div class="auto-container">
 
-				<div class="footer-logo footer-logo_centered"><a href="index.php"><img src="assets/images/Mars-Logo.svg" alt="" title=""></a></div>
+				<div class="footer-logo"><a href="index.php"><img src="assets/images/Mars-web-Logo.svg" alt="Mars Construction" title=""></a></div>
 
-				<div class="row clearfix">
+				<!-- About Us -->
+				<div class="footer-block">
+					<h5 class="footer-title">About Us</h5>
+					<?php foreach ($footer_paragraphs as $para): ?>
+						<p class="footer-text"><?php echo htmlspecialchars($para); ?></p>
+					<?php endforeach; ?>
+				</div>
 
-					<!-- Footer Column -->
-					<div class="footer_column col-lg-4 col-md-6 col-sm-12">
-						<div class="footer-widget">
-							<?php if (!empty($site_settings['footer_col1_title'])): ?><h5 class="footer-title"><?php echo htmlspecialchars($site_settings['footer_col1_title']); ?></h5><?php endif; ?>
-							<div class="footer-text"><?php echo htmlspecialchars($site_settings['footer_text'] ?? ''); ?></div>
-						</div>
-					</div>
+				<!-- Explore -->
+				<div class="footer-block">
+					<h5 class="footer-title">Explore</h5>
+					<ul class="footer-cities">
+						<?php foreach ($footer_cities as $city): ?><li><?php echo $city; ?></li><?php endforeach; ?>
+					</ul>
+				</div>
 
-					<!-- Footer Column -->
-					<div class="footer_column col-lg-4 col-md-6 col-sm-12">
-						<div class="footer-widget links-widget">
-							<h5 class="footer-title"><?php echo htmlspecialchars($site_settings['footer_col2_heading'] ?? '' ?: 'Discover Cities'); ?></h5>
-							<ul class="footer-list">
-								<?php
-									if (!isset($pdo)) {
-										require_once __DIR__ . '/../Admin/config/db.php';
-									}
-									$footer_menu_items_col2 = $pdo->query("SELECT * FROM footer_menu_items WHERE col_group = 'cities' ORDER BY sort_order, id")->fetchAll();
-								?>
-								<?php foreach ($footer_menu_items_col2 as $flink): ?>
-									<li><a href="<?php echo htmlspecialchars($flink['url']); ?>"><?php echo htmlspecialchars($flink['label']); ?></a></li>
-								<?php endforeach; ?>
-							</ul>
-						</div>
-					</div>
-
-					<!-- Footer Column -->
-					<div class="footer_column col-lg-4 col-md-6 col-sm-12">
-						<div class="footer-widget contact-widget">
-							<h5 class="footer-title">Contact Information</h5>
-							<ul class="footer-contact_list">
-								<li>
-									<span class="flaticon-pin"></span>
-									<?php echo htmlspecialchars($site_settings['footer_address'] ?? ''); ?>
-								</li>
-								<li>
-									<span class="flaticon-telephone"></span>
-									<a href="tel:<?php echo htmlspecialchars($site_settings['footer_phone'] ?? ''); ?>"><?php echo htmlspecialchars($site_settings['footer_phone'] ?? ''); ?></a>
-								</li>
-								<li>
-									<span class="flaticon-mail-1"></span>
-									<a href="mailto:<?php echo htmlspecialchars($site_settings['footer_email'] ?? ''); ?>"><?php echo htmlspecialchars($site_settings['footer_email'] ?? ''); ?></a>
-								</li>
-							</ul>
-						</div>
-					</div>
-
+				<!-- Contact Information -->
+				<div class="footer-block">
+					<h5 class="footer-title">Contact Information</h5>
+					<ul class="footer-contacts">
+						<?php if (!empty($site_settings['footer_address'])): ?>
+							<li><i class="fa-solid fa-location-dot"></i><?php echo htmlspecialchars($site_settings['footer_address']); ?></li>
+						<?php endif; ?>
+						<?php foreach ($footer_phones as $fphone): ?>
+							<li><i class="fa-solid fa-phone"></i><a href="tel:<?php echo htmlspecialchars(str_replace(' ', '', $fphone)); ?>"><?php echo htmlspecialchars($fphone); ?></a></li>
+						<?php endforeach; ?>
+						<?php foreach ($footer_emails as $femail): ?>
+							<li><i class="fa-solid fa-envelope"></i><a href="mailto:<?php echo htmlspecialchars($femail); ?>"><?php echo htmlspecialchars($femail); ?></a></li>
+						<?php endforeach; ?>
+					</ul>
 				</div>
 
 			</div>
 		</div>
-		<!-- End Widgets Section -->
 
 		<!-- Footer Bottom -->
 		<div class="footer-bottom">
