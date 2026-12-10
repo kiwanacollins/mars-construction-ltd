@@ -11,7 +11,7 @@ $active_category = $_GET['category'] ?? '';
 	<div class="auto-container">
 		<div class="category-bar_inner">
 			<ul class="category-bar_list">
-				<li class="category-bar_home<?php echo $current_page_key === 'index.php' ? ' active' : ''; ?>"><a href="index.php"><i class="fa-solid fa-house"></i>Home</a></li>
+				<li class="category-bar_home<?php echo $current_page_key === 'index.php' ? ' active' : ''; ?>"><a href="index.php">Home</a></li>
 				<li class="<?php echo ($current_page_key === 'plans.php' && $active_category === '') ? 'active' : ''; ?>"><a href="plans.php">House Plans</a></li>
 				<?php foreach ($plan_categories_bar as $cat): ?>
 					<li class="<?php echo ($current_page_key === 'plans.php' && $active_category === $cat['name']) ? 'active' : ''; ?>"><a href="plans.php?category=<?php echo urlencode($cat['name']); ?>"><?php echo htmlspecialchars($cat['name']); ?></a></li>
@@ -20,7 +20,7 @@ $active_category = $_GET['category'] ?? '';
 				<li class="<?php echo $current_page_key === 'property-management.php' ? 'active' : ''; ?>"><a href="property-management.php">Property Management</a></li>
 				<li class="<?php echo $current_page_key === 'steel-fabrication.php' ? 'active' : ''; ?>"><a href="steel-fabrication.php">Steel Fabrication</a></li>
 			</ul>
-			<a href="contact.php" class="category-bar_quote"><i class="fa-regular fa-calendar-check"></i>Get A Quote</a>
+			<a href="contact.php" class="category-bar_quote">Get A Quote</a>
 		</div>
 	</div>
 </div>

@@ -42,7 +42,12 @@ h1, h2, h3, h4, h5, h6 {
 }
 
 .main-header .header-lower .logo-box {
-	padding: 14px 0px;
+	padding: 6px 0px;
+}
+
+/* The theme forces a 100px header; let it fit its content so the hero gets the space */
+.main-header {
+	min-height: 0;
 }
 
 .main-header .main-menu .navigation > li > a {
@@ -121,13 +126,13 @@ h1, h2, h3, h4, h5, h6 {
 	background-color: transparent;
 	position: relative;
 	z-index: 2;
-	padding: 14px 0 26px;
+	padding: 4px 0 8px;
 }
 
 .category-bar_inner {
 	display: flex;
 	align-items: stretch;
-	height: 40px;
+	height: 32px;
 	background-color: var(--main-color);
 	border-radius: 50px;
 }
@@ -195,6 +200,15 @@ h1, h2, h3, h4, h5, h6 {
 	padding: 0 clamp(10px, 1.4vw, 22px);
 }
 
+.category-bar_home a::before,
+.category-bar_quote::before {
+	content: '';
+	width: 6px;
+	height: 6px;
+	border-radius: 50%;
+	background-color: currentColor;
+}
+
 /* GET A QUOTE - white pill CTA on the right, same height as the bar */
 .category-bar_quote {
 	display: flex;
@@ -221,12 +235,6 @@ h1, h2, h3, h4, h5, h6 {
 
 .category-bar_quote:active {
 	opacity: 0.7;
-}
-
-@media (max-width: 767px) {
-	.category-bar_quote i {
-		display: none;
-	}
 }
 
 /* Header contact icons (video call / phone / whatsapp) - match the search/grid icon buttons */
@@ -586,7 +594,9 @@ h1, h2, h3, h4, h5, h6 {
 	visibility: hidden;
 }
 
-.banner-two_slider .swiper-slide-active .banner-two_content {
+/* :only-child - with a single slide the slider is not started, so nothing gets marked active */
+.banner-two_slider .swiper-slide-active .banner-two_content,
+.banner-two_slider .swiper-slide:only-child .banner-two_content {
 	visibility: visible;
 }
 
@@ -2366,4 +2376,49 @@ h1, h2, h3, h4, h5, h6 {
 
 .steel-call {
 	margin-top: 12px;
+}
+
+/* Section labels (e.g. "New Collection"): a small bullet instead of the building icon */
+.sec-title_title {
+	padding-left: 14px;
+}
+
+.sec-title_title:before {
+	width: 6px;
+	height: 6px;
+	border-radius: 50%;
+	-webkit-mask: none;
+	mask: none;
+}
+
+/* Homepage hero headings: smaller, and sentence case instead of all capitals */
+.banner-two .banner-two_heading {
+	font-size: clamp(28px, 3.4vw, 46px);
+	line-height: 1.2;
+	letter-spacing: -0.03em;
+	text-transform: lowercase;
+}
+
+.banner-two .banner-two_heading::first-letter {
+	text-transform: uppercase;
+}
+
+/* Less white space between the hero and "New Collection" */
+.banner-two ~ .modern-villas-one {
+	padding-top: 28px;
+}
+
+/* Lighter tint over the hero pictures/video so the background is easy to see */
+.banner-two_image:before,
+.hero-video-overlay {
+	opacity: 0.5;
+}
+
+/* Keep the hero text readable over the lighter tint */
+.banner-two .banner-two_title {
+	color: var(--white-color);
+}
+
+.banner-two .banner-two_content-inner {
+	text-shadow: 0 2px 14px rgba(0, 0, 0, 0.35);
 }
