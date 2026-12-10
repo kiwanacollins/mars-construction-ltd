@@ -2447,3 +2447,8 @@ h1, h2, h3, h4, h5, h6 {
 .banner-two_slider .swiper-slide:not(.swiper-slide-active):not(:only-child) .theme-btn {
 	transition: none;
 }
+
+/* Line the hero paragraph up with the headline and buttons (the theme indents it) */
+.banner-two .banner-two_text {
+	margin-left: 0;
+}
